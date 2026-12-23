@@ -334,7 +334,7 @@ WAITING FOR APPROVAL: YES
 
 - Updated `/admin/books` (`src/pages/admin/BookLoanManagementPage.tsx`) to load and select `category_id`, `publisher_id`, and `language_id` in the existing book form alongside `author_ids`, continuing to use the `save_book_with_authors` RPC.
 - Added an inline quick-add section (`বিষয়`, `লেখক`, `প্রকাশনী`, `ভাষা`) using the existing Supabase tables and admin RLS policies (no migration needed). Adding a lookup invalidates the relevant React Query caches (`admin-categories`/`public-categories`, `admin-authors`, `admin-publishers`, `admin-languages`) and immediately selects the new entry in the book form.
-- Next: Phase 4 Step 6 (physical copies management).
+- Phase 4 core steps 1–6 are complete; deferred items are listed below.
 
 ## Phase 4 Step 6 (2026-12-24)
 
@@ -343,3 +343,4 @@ WAITING FOR APPROVAL: YES
 - Lets admins add a new physical copy with a unique `copy_code` and valid initial status (`available`, `damaged`, `lost`, `under_maintenance`). Duplicate `copy_code` (`23505`) shows a clear Bengali error; successful inserts refresh `['book-inventory', bookId]`, `['catalog-books']`, and `['public-book', bookId]`. No migration needed.
 - No delete, issue, return, or renewal actions added (Phase 7 not started).
 - Remaining/deferred Phase 4 items: cover image upload, author/publisher pages, subcategory UI.
+
