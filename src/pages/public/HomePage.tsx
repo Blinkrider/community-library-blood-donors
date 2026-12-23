@@ -10,7 +10,7 @@ export function HomePage() {
       <div className="max-w-prose">
         <p className="font-body text-sm text-gold">ফেজ ১ — ভিত্তি প্রস্তুত</p>
         <h1 className="mt-2 font-display text-4xl text-ink sm:text-5xl">
-          কমিউনিটি ইসলামিক লাইব্রেরি ও দাওয়াহ সেন্টারে স্বাগতম
+          ইবনে উসাইমীন দাওয়াহ্ ও গাইডেন্স সেন্টারে স্বাগতম
         </h1>
         <p className="mt-4 font-body text-ink-soft">
           লাইব্রেরি ও সদস্য ব্যবস্থাপনার মূল কাঠামো এখন প্রস্তুত। পরবর্তী ধাপগুলোতে

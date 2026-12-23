@@ -40,10 +40,10 @@ export function Header() {
           onClick={() => setMenuOpen(false)}
         >
           <span className="font-display text-lg font-semibold text-teal sm:text-xl">
-            কমিউনিটি ইসলামিক লাইব্রেরি
+            ইবনে উসাইমীন দাওয়াহ্ ও গাইডেন্স সেন্টার
           </span>
           <span className="font-body text-xs text-ink-soft sm:text-sm">
-            ও দাওয়াহ সেন্টার
+            Ibn Uthaymeen Dawah And Guidance Centre · IUDGC
           </span>
         </Link>
 

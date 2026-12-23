@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Mail, MapPin, Phone } from 'lucide-react'
+import { MapPin, Phone } from 'lucide-react'
 
 const currentYear = new Date().getFullYear()
 
@@ -17,19 +17,16 @@ export function Footer() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-3">
         <div>
           <p className="font-display text-lg text-gold-light">
-            কমিউনিটি ইসলামিক লাইব্রেরি ও দাওয়াহ সেন্টার
+            ইবনে উসাইমীন দাওয়াহ্ ও গাইডেন্স সেন্টার
           </p>
+          <p className="mt-1 text-xs text-paper/70">Ibn Uthaymeen Dawah And Guidance Centre (IUDGC)</p>
           <p className="mt-3 flex items-start gap-2 text-sm text-paper/80">
             <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <span>ঠিকানা শীঘ্রই যোগ করা হবে</span>
+            <span>প্লেনেট এস আর, লিফট ৬ (৭ম তলা), জিল স্কুল রোড, কান্দিরপাড়, কুমিল্লা</span>
           </p>
           <p className="mt-2 flex items-center gap-2 text-sm text-paper/80">
             <Phone className="size-4 shrink-0" aria-hidden="true" />
-            <span>ফোন নম্বর শীঘ্রই যোগ করা হবে</span>
-          </p>
-          <p className="mt-2 flex items-center gap-2 text-sm text-paper/80">
-            <Mail className="size-4 shrink-0" aria-hidden="true" />
-            <span>ইমেইল শীঘ্রই যোগ করা হবে</span>
+            <a href="tel:+8801878434444" className="hover:text-gold-light">01878-434444</a>
           </p>
         </div>
 
@@ -50,12 +47,17 @@ export function Footer() {
           <p className="font-display text-base text-paper">সামাজিক যোগাযোগ</p>
           <ul className="mt-3 space-y-2 text-sm">
             <li>
-              <a href="#" className="text-paper/80 transition-colors hover:text-gold-light">
+              <a href="https://www.facebook.com/iudawahcentre" target="_blank" rel="noreferrer" className="text-paper/80 transition-colors hover:text-gold-light">
                 ফেসবুক পেজ
               </a>
             </li>
             <li>
-              <a href="#" className="text-paper/80 transition-colors hover:text-gold-light">
+              <a href="https://www.instagram.com/iudawahcentre" target="_blank" rel="noreferrer" className="text-paper/80 transition-colors hover:text-gold-light">
+                ইনস্টাগ্রাম
+              </a>
+            </li>
+            <li>
+              <a href="https://www.youtube.com/@IbnUthaymeenDawahCentre" target="_blank" rel="noreferrer" className="text-paper/80 transition-colors hover:text-gold-light">
                 ইউটিউব চ্যানেল
               </a>
             </li>
@@ -64,7 +66,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-paper/15 px-4 py-4 text-center text-xs text-paper/60 sm:px-6">
-        &copy; {currentYear} কমিউনিটি ইসলামিক লাইব্রেরি ও দাওয়াহ সেন্টার। সর্বস্বত্ব সংরক্ষিত।
+        &copy; {currentYear} ইবনে উসাইমীন দাওয়াহ্ ও গাইডেন্স সেন্টার (IUDGC)। সর্বস্বত্ব সংরক্ষিত।
       </div>
     </footer>
   )
