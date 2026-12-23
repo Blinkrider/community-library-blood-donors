@@ -1,9 +1,8 @@
 # Progress
 
-**Current phase:** Phase 3 complete and verified end-to-end (phone+password
-login, AuthContext, route guards, Header logout, Edge Functions, and
-browser tests for both member and admin passed on 2026-12-23) -- ready for
-Phase 4 (Dynamic Catalog & Search) once reviewed and approved.
+**Current phase:** Phase 4 in progress -- Steps 1-5 done (migration 000021,
+public catalog, book detail page, admin book management, and inline
+lookup selection/creation); Step 6 (physical copies) remaining.
 
 ## Completed tasks (Phase 2)
 
@@ -329,3 +328,9 @@ NEXT PHASE: 4 -- Dynamic Catalog and Search
 
 WAITING FOR APPROVAL: YES
 ```
+
+## Phase 4 Step 5 (2026-12-23)
+
+- Updated `/admin/books` (`src/pages/admin/BookLoanManagementPage.tsx`) to load and select `category_id`, `publisher_id`, and `language_id` in the existing book form alongside `author_ids`, continuing to use the `save_book_with_authors` RPC.
+- Added an inline quick-add section (`বিষয়`, `লেখক`, `প্রকাশনী`, `ভাষা`) using the existing Supabase tables and admin RLS policies (no migration needed). Adding a lookup invalidates the relevant React Query caches (`admin-categories`/`public-categories`, `admin-authors`, `admin-publishers`, `admin-languages`) and immediately selects the new entry in the book form.
+- Next: Phase 4 Step 6 (physical copies management).
