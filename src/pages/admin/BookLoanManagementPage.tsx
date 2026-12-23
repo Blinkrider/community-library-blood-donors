@@ -30,7 +30,7 @@ export function BookLoanManagementPage() {
   } })
   const save = useMutation({ mutationFn: async () => {
     const { error } = await supabase.rpc('save_book_with_authors', {
-      p_book_id: editing?.id ?? null, p_title: form.title, p_original_title: form.original_title || undefined,
+      p_book_id: editing?.id ?? undefined, p_title: form.title, p_original_title: form.original_title || undefined,
       p_category_id: form.category_id || undefined, p_publisher_id: form.publisher_id || undefined,
       p_language_id: form.language_id || undefined, p_edition: form.edition || undefined, p_volume: form.volume || undefined,
       p_isbn: form.isbn || undefined, p_publication_year: form.publication_year ? Number(form.publication_year) : undefined,
