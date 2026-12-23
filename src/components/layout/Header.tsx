@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
-import { LogIn, Menu, X } from 'lucide-react'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { LogIn, LogOut, Menu, User, X } from 'lucide-react'
+import { useAuth } from '@/features/auth/useAuth'
 
 const navItems = [
   { to: '/', label: 'হোম' },
@@ -19,6 +20,16 @@ function navLinkClass({ isActive }: { isActive: boolean }) {
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const { member, isAdmin, isLoading, signOut } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogout = async () => {
+    setMenuOpen(false)
+    await signOut()
+    navigate('/login', { replace: true })
+  }
+
+  const dashboardPath = isAdmin ? '/admin' : '/member/dashboard'
 
   return (
     <header className="sticky top-0 z-40 bg-paper/95 backdrop-blur">
@@ -44,14 +55,35 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="hidden md:block">
-          <Link
-            to="/login"
-            className="inline-flex items-center gap-2 rounded-sm border border-teal px-4 py-2 font-body text-sm text-teal transition-colors hover:bg-teal hover:text-paper"
-          >
-            <LogIn className="size-4" aria-hidden="true" />
-            সদস্য লগইন
-          </Link>
+        <div className="hidden items-center gap-3 md:flex">
+          {member ? (
+            <>
+              <Link
+                to={dashboardPath}
+                className="inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 font-body text-sm font-medium text-teal transition-colors hover:bg-paper-dim"
+              >
+                <User className="size-4" aria-hidden="true" />
+                <span>{member.name}</span>
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1.5 rounded-sm border border-line px-3.5 py-1.5 font-body text-sm text-ink-soft transition-colors hover:border-maroon hover:text-maroon"
+              >
+                <LogOut className="size-4" aria-hidden="true" />
+                লগআউট
+              </button>
+            </>
+          ) : (
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-2 rounded-sm border border-teal px-4 py-2 font-body text-sm text-teal transition-colors hover:bg-teal hover:text-paper"
+              aria-disabled={isLoading ? 'true' : undefined}
+            >
+              <LogIn className="size-4" aria-hidden="true" />
+              সদস্য লগইন
+            </Link>
+          )}
         </div>
 
         <button
@@ -82,14 +114,35 @@ export function Header() {
               {item.label}
             </NavLink>
           ))}
-          <Link
-            to="/login"
-            className="mt-2 inline-flex items-center gap-2 rounded-sm border border-teal px-4 py-2 text-teal"
-            onClick={() => setMenuOpen(false)}
-          >
-            <LogIn className="size-4" aria-hidden="true" />
-            সদস্য লগইন
-          </Link>
+          {member ? (
+            <div className="mt-2 flex flex-col gap-2 border-t border-line/60 pt-2">
+              <Link
+                to={dashboardPath}
+                className="inline-flex items-center gap-2 rounded-sm px-2 py-1.5 font-medium text-teal"
+                onClick={() => setMenuOpen(false)}
+              >
+                <User className="size-4" aria-hidden="true" />
+                <span>{member.name}</span>
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex items-center gap-2 rounded-sm border border-line px-4 py-2 text-left text-ink-soft hover:border-maroon hover:text-maroon"
+              >
+                <LogOut className="size-4" aria-hidden="true" />
+                লগআউট
+              </button>
+            </div>
+          ) : (
+            <Link
+              to="/login"
+              className="mt-2 inline-flex items-center gap-2 rounded-sm border border-teal px-4 py-2 text-teal"
+              onClick={() => setMenuOpen(false)}
+            >
+              <LogIn className="size-4" aria-hidden="true" />
+              সদস্য লগইন
+            </Link>
+          )}
         </nav>
       )}
 
