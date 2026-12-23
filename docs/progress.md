@@ -1,9 +1,9 @@
 # Progress
 
-**Current phase:** Phase 2 complete and verified against real local
-Supabase (all 19 migrations, `seed.sql`, constraints, triggers, grants,
-RLS, and PostgREST API checks passed on 2026-12-23) -- ready for Phase 3
-(Authentication and Authorization).
+**Current phase:** Phase 3 complete and verified end-to-end (phone+password
+login, AuthContext, route guards, Header logout, Edge Functions, and
+browser tests for both member and admin passed on 2026-12-23) -- ready for
+Phase 4 (Dynamic Catalog & Search) once reviewed and approved.
 
 ## Completed tasks (Phase 2)
 
@@ -55,13 +55,12 @@ RLS, and PostgREST API checks passed on 2026-12-23) -- ready for Phase 3
 
 ## Pending tasks (future phases, not started)
 
-- Phase 3: Supabase Auth wiring, phone-to-synthetic-email mapping, login
-  form, route guards, logout, session persistence, admin account
-  provisioning (needs an Edge Function with the service-role key).
-- Everything after: dynamic catalog UI, inventory UI, member management
-  UI, borrowing/return UI (+ the RPC functions above), member dashboard
-  content, donation UI, public site content, admin dashboard/reports, data
-  migration from the Google Sheets system, broader QA, deployment.
+- Phase 4 onward: dynamic catalog UI, inventory UI, member management UI
+  (wiring the `create-member` and `reset-member-password` Edge Functions
+  into `/admin/members`), borrowing/return UI (+ atomic RPC functions),
+  member dashboard content, donation UI, public site content, admin
+  dashboard/reports, data migration from the Google Sheets system, broader
+  QA, deployment.
 
 ## Known issues / things to double check
 
@@ -244,3 +243,89 @@ Supabase deployment has not been created or verified yet. Next step:
 
 Added 20261223000018_revoke_default_grants.sql and disabled local automatic API exposure. Local Supabase reset applied all 18 migrations and loaded seed.sql. Anonymous API checks: public catalog and public donor views returned HTTP 200; member donor view, members, and loans returned HTTP 401. Hosted Supabase is not configured or verified. Phase 3 can begin against the verified local foundation; deploy only after hosted verification.
 
+
+---
+
+## Phase 3 completion report
+
+```
+PHASE: 3 -- Authentication and Authorization
+STATUS: Complete, awaiting review
+
+COMPLETED:
+1. Phone normalization & synthetic email helper (`src/utils/phone.ts`)
+   matching `members_phone_format_check` (`880` + 10 digits) and mapping
+   to `<phone>@members.internal`
+2. AuthContext/AuthProvider & `useAuth()` hook (`src/features/auth/`)
+   tracking Supabase session, resolving the signed-in user's `members`
+   row + `is_admin`, blocking deactivated members (`is_active = false`),
+   and exposing `signInWithPhone`, `signOut`, and `refreshMember`
+3. Route guards (`RequireMember`, `RequireAdmin` in
+   `src/features/auth/RouteGuards.tsx`) wired into `src/routes/index.tsx`
+   for `/member/dashboard`, `/admin`, `/admin/books`, and `/admin/members`
+4. Phone+password `LoginPage` (`src/pages/public/LoginPage.tsx`) using
+   React Hook Form + Zod, accessible validation/error states, password
+   visibility toggle, and role-based post-login redirects
+5. `Header.tsx` updated to display the signed-in member's name,
+   role-appropriate dashboard link, and `লগআউট` button
+6. Admin-only Supabase Edge Functions (`create-member` and
+   `reset-member-password` + shared CORS/phone/adminAuth helpers) that
+   verify caller `is_admin()` via JWT, use service-role client server-side,
+   roll back orphan auth users on insert failure, and log safe entries to
+   `activity_logs` (no passwords/secrets stored)
+7. Migration `20261223000020_service_role_grants.sql` granting
+   `service_role` full access to `public` schema tables/sequences so
+   Edge Functions can write to `members`, `member_pledge_history`, and
+   `activity_logs`
+
+FILES CREATED:
+1. src/utils/phone.ts
+2. src/features/auth/authContext.ts
+3. src/features/auth/AuthProvider.tsx
+4. src/features/auth/useAuth.ts
+5. src/features/auth/RouteGuards.tsx
+6. supabase/functions/_shared/cors.ts
+7. supabase/functions/_shared/phone.ts
+8. supabase/functions/_shared/adminAuth.ts
+9. supabase/functions/create-member/index.ts
+10. supabase/functions/reset-member-password/index.ts
+11. supabase/migrations/20261223000020_service_role_grants.sql
+
+FILES MODIFIED:
+1. src/main.tsx (wrapped app in <AuthProvider>)
+2. src/routes/index.tsx (added RequireMember and RequireAdmin guards)
+3. src/pages/public/LoginPage.tsx (replaced placeholder with login form)
+4. src/components/layout/Header.tsx (member name, dashboard link, logout)
+5. docs/progress.md (this file)
+
+DATABASE CHANGES:
+1. supabase/migrations/20261223000020_service_role_grants.sql (applied on
+   local Supabase)
+
+TESTS PERFORMED:
+1. `npm.cmd run build` (`tsc -b && vite build`) -- 0 errors
+2. `npx.cmd oxlint` -- 0 warnings, 0 errors
+3. Edge Functions HTTP tests on local Supabase:
+   - Member calling `create-member` -> HTTP 403
+   - Admin calling `create-member` -> HTTP 201 (auth user + member +
+     pledge history + activity_logs created)
+   - Admin calling `reset-member-password` -> HTTP 200 (logged to
+     activity_logs without password)
+   - Newly created member logging in with reset password -> token issued
+4. End-to-end browser tests at http://localhost:5173:
+   - Logged-out `/member/dashboard` and `/admin` redirect to `/login`
+   - Wrong password shows Bengali `role="alert"` error
+   - Member login (`01700000002`) redirects to `/member/dashboard`,
+     Header shows `রাকিব হোসেন` + `লগআউট`, `/admin` shows 403 view
+   - Admin login (`01700000001`) redirects to `/admin`, Header shows
+     `Admin User` + `লগআউট`, session persists across page reload
+   - Logout redirects back to `/login` and restores `সদস্য লগইন`
+
+KNOWN ISSUES:
+- Hosted Supabase project not yet created/deployed (local Supabase only)
+- `.env.local` created for local dev (git-ignored)
+
+NEXT PHASE: 4 -- Dynamic Catalog and Search
+
+WAITING FOR APPROVAL: YES
+```
