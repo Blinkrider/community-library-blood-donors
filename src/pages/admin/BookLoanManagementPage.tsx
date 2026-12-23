@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { BookCover } from '@/components/books/BookCover'
+import { BookCopiesPanel } from '@/components/books/BookCopiesPanel'
 import type { Database } from '@/types/database'
 
 type Book = Database['public']['Tables']['books']['Row']
@@ -560,6 +561,7 @@ export function BookLoanManagementPage() {
                     {book.archived_at ? 'পুনরায় চালু' : 'আর্কাইভ'}
                   </button>
                 </div>
+                <BookCopiesPanel bookId={book.id} />
               </div>
             </article>
           ))}

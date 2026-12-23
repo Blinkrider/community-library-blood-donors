@@ -1,8 +1,9 @@
 # Progress
 
-**Current phase:** Phase 4 in progress -- Steps 1-5 done (migration 000021,
-public catalog, book detail page, admin book management, and inline
-lookup selection/creation); Step 6 (physical copies) remaining.
+**Current phase:** Phase 4 core complete (Steps 1-6 done: migration 000021,
+public catalog, book detail page, admin book management, inline lookup
+selection/creation, and physical copy management). Deferred Phase 4 items:
+cover upload, author/publisher pages, subcategory UI.
 
 ## Completed tasks (Phase 2)
 
@@ -334,3 +335,11 @@ WAITING FOR APPROVAL: YES
 - Updated `/admin/books` (`src/pages/admin/BookLoanManagementPage.tsx`) to load and select `category_id`, `publisher_id`, and `language_id` in the existing book form alongside `author_ids`, continuing to use the `save_book_with_authors` RPC.
 - Added an inline quick-add section (`বিষয়`, `লেখক`, `প্রকাশনী`, `ভাষা`) using the existing Supabase tables and admin RLS policies (no migration needed). Adding a lookup invalidates the relevant React Query caches (`admin-categories`/`public-categories`, `admin-authors`, `admin-publishers`, `admin-languages`) and immediately selects the new entry in the book form.
 - Next: Phase 4 Step 6 (physical copies management).
+
+## Phase 4 Step 6 (2026-12-24)
+
+- Added `src/components/books/BookCopiesPanel.tsx` and mounted it inside each book entry on `/admin/books` (`src/pages/admin/BookLoanManagementPage.tsx`).
+- Displays existing `book_inventory` rows (`copy_code` and localized status label: `উপলব্ধ`, `ইস্যুকৃত`, `ক্ষতিগ্রস্ত`, `হারানো`, `মেরামতাধীন`) with accessible loading, empty, and error states.
+- Lets admins add a new physical copy with a unique `copy_code` and valid initial status (`available`, `damaged`, `lost`, `under_maintenance`). Duplicate `copy_code` (`23505`) shows a clear Bengali error; successful inserts refresh `['book-inventory', bookId]`, `['catalog-books']`, and `['public-book', bookId]`. No migration needed.
+- No delete, issue, return, or renewal actions added (Phase 7 not started).
+- Remaining/deferred Phase 4 items: cover image upload, author/publisher pages, subcategory UI.
