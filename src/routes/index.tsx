@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { Layout } from '@/components/layout/Layout'
+import { RequireAdmin, RequireMember } from '@/features/auth/RouteGuards'
 import { HomePage } from '@/pages/public/HomePage'
 import { CatalogPage } from '@/pages/public/CatalogPage'
 import { BookDetailsPage } from '@/pages/public/BookDetailsPage'
@@ -13,9 +14,6 @@ import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage'
 import { BookLoanManagementPage } from '@/pages/admin/BookLoanManagementPage'
 import { MemberManagementPage } from '@/pages/admin/MemberManagementPage'
 
-// Route guards (member-only / admin-only) arrive in Phase 3 once Supabase
-// Auth is wired up. For now every route is reachable so navigation and the
-// shared layout can be reviewed end to end.
 export const router = createBrowserRouter([
   {
     path: '/',
@@ -28,10 +26,18 @@ export const router = createBrowserRouter([
       { path: 'about', element: <AboutPage /> },
       { path: 'blood-donors', element: <BloodDonorsPage /> },
       { path: 'login', element: <LoginPage /> },
-      { path: 'member/dashboard', element: <MemberDashboardPage /> },
-      { path: 'admin', element: <AdminDashboardPage /> },
-      { path: 'admin/books', element: <BookLoanManagementPage /> },
-      { path: 'admin/members', element: <MemberManagementPage /> },
+      {
+        element: <RequireMember />,
+        children: [{ path: 'member/dashboard', element: <MemberDashboardPage /> }],
+      },
+      {
+        element: <RequireAdmin />,
+        children: [
+          { path: 'admin', element: <AdminDashboardPage /> },
+          { path: 'admin/books', element: <BookLoanManagementPage /> },
+          { path: 'admin/members', element: <MemberManagementPage /> },
+        ],
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
