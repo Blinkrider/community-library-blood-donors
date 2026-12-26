@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
+import { AddMemberForm } from '@/features/members/AddMemberForm'
 import { supabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
 
@@ -65,9 +66,11 @@ export function MemberManagementPage() {
           সদস্য ব্যবস্থাপনা
         </h1>
         <p className="mt-2 font-body text-sm text-ink-soft">
-          নিবন্ধিত সদস্যদের তালিকা দেখুন এবং নাম বা মোবাইল নম্বর দিয়ে খুঁজুন।
+          নিবন্ধিত সদস্যদের তালিকা দেখুন এবং নতুন সদস্য যোগ করুন।
         </p>
       </div>
+
+      <AddMemberForm />
 
       <search className="mt-6">
         <form
