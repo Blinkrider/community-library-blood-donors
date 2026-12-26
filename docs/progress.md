@@ -350,3 +350,8 @@ WAITING FOR APPROVAL: YES
 - Implemented member list and search in `src/pages/admin/MemberManagementPage.tsx` (querying `public.members` with React Query, search by name/phone, status filter `all`/`active`/`inactive`, accessible loading/empty/error states).
 - Not browser-tested yet.
 - Add, edit, password reset, and deactivation are pending review.
+
+## Phase 6 Step A: Disable Public Sign-Up (2026-12-26)
+
+- Set `"enable_signup": false` in `supabase/config.jsonc` (keeping `auth.email.enabled: true` for synthetic-email login).
+- **Deployment note:** Hosted Supabase must also have public sign-ups disabled (`enable_signup = false`) at deployment.
