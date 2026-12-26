@@ -344,3 +344,9 @@ WAITING FOR APPROVAL: YES
 - No delete, issue, return, or renewal actions added (Phase 7 not started).
 - Remaining/deferred Phase 4 items: cover image upload, author/publisher pages, subcategory UI.
 
+
+## Phase 6 Step 1: Member List & Search (2026-12-26)
+
+- Implemented member list and search in `src/pages/admin/MemberManagementPage.tsx` (querying `public.members` with React Query, search by name/phone, status filter `all`/`active`/`inactive`, accessible loading/empty/error states).
+- Not browser-tested yet.
+- Add, edit, password reset, and deactivation are pending review.
