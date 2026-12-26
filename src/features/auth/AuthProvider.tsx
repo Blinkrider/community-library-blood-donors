@@ -22,9 +22,10 @@ async function fetchMemberProfile(authUserId: string): Promise<{
   }
 
   if (!data) {
+    await supabase.auth.signOut()
     return {
       member: null,
-      error: 'আপনার অ্যাকাউন্টের সাথে কোনো সদস্য প্রোফাইল যুক্ত নেই।',
+      error: 'আপনার সদস্যপদ নিষ্ক্রিয় রয়েছে অথবা অ্যাকাউন্টের সাথে কোনো সক্রিয় সদস্য প্রোফাইল যুক্ত নেই। অনুগ্রহ করে অ্যাডমিনের সাথে যোগাযোগ করুন।',
     }
   }
 
