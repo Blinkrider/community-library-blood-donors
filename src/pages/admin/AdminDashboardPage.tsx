@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { BookOpen, Users } from 'lucide-react'
+import { BookOpen, Users, ArrowLeftRight } from 'lucide-react'
 
 export function AdminDashboardPage() {
   return (
@@ -15,6 +15,10 @@ export function AdminDashboardPage() {
       </p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
+        <Link to="/admin/loans" className="group flex items-start gap-4 border border-line bg-paper p-5 transition-colors hover:border-teal">
+          <ArrowLeftRight className="mt-0.5 size-6 shrink-0 text-teal" aria-hidden="true" />
+          <div><h2 className="font-display text-xl text-ink group-hover:text-teal">বই ইস্যু ও ফেরত</h2><p className="mt-1 font-body text-sm text-ink-soft">বই ইস্যু, মেয়াদ বৃদ্ধি ও ফেরত নিন।</p></div>
+        </Link>
         <Link
           to="/admin/books"
           className="group flex items-start gap-4 border border-line bg-paper p-5 transition-colors hover:border-teal"
