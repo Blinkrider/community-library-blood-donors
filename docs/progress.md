@@ -389,3 +389,6 @@ All planned Phase 6 (Member Management) features are implemented and committed:
 - Added migration `20261230000024_member_own_loans_rpc.sql` (`get_my_loans()`, `SECURITY DEFINER`, empty `search_path`, explicit `m.auth_user_id = auth.uid() and m.is_active = true`, granted only to `authenticated`) so active members can read their own loans with `book_title` and `copy_code` without opening `book_inventory` to direct queries.
 - Regenerated `src/types/database.ts` and implemented `/member/dashboard` (`src/pages/member/MemberDashboardPage.tsx`) showing current loans (with overdue badge) separately from returned history, with Bengali loading, empty, and error states and no member-side loan actions.
 - Remaining Phase 7 work: end-to-end browser verification of `/member/dashboard` and true multi-session concurrency testing of `000023`.
+
+- Manual browser verification: logged in as a local member, opened /member/dashboard, and confirmed the member sees their own active loan, book title, copy code, due date, and separate empty returned-history section. The member was denied /admin with the 403 view. No loan data was changed during this check.
+
