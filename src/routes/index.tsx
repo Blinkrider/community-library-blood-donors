@@ -12,6 +12,7 @@ import { NotFoundPage } from '@/pages/public/NotFoundPage'
 import { MemberDashboardPage } from '@/pages/member/MemberDashboardPage'
 import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage'
 import { BookLoanManagementPage } from '@/pages/admin/BookLoanManagementPage'
+import { DonationManagementPage } from '@/pages/admin/DonationManagementPage'
 import { MemberManagementPage } from '@/pages/admin/MemberManagementPage'
 import { LoanManagementPage } from '@/pages/admin/LoanManagementPage'
 
@@ -37,6 +38,7 @@ export const router = createBrowserRouter([
           { path: 'admin', element: <AdminDashboardPage /> },
           { path: 'admin/books', element: <BookLoanManagementPage /> },
           { path: 'admin/loans', element: <LoanManagementPage /> },
+          { path: 'admin/donations', element: <DonationManagementPage /> },
           { path: 'admin/members', element: <MemberManagementPage /> },
         ],
       },

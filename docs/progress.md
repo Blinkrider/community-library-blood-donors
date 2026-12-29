@@ -392,3 +392,15 @@ All planned Phase 6 (Member Management) features are implemented and committed:
 
 - Manual browser verification: logged in as a local member, opened /member/dashboard, and confirmed the member sees their own active loan, book title, copy code, due date, and separate empty returned-history section. The member was denied /admin with the 403 view. No loan data was changed during this check.
 
+
+## Donations Feature (2026-12-30)
+
+- Added shared constants/helpers in `src/features/donations/constants.ts` (Bengali month names, status/payment labels, date formatting, and `calculateActualPaidTotal()` summing only `paid`/`partial` recorded rows, never `monthly_pledge`).
+- Added admin-only `/admin/donations` (`src/pages/admin/DonationManagementPage.tsx`), wired in `src/routes/index.tsx` under `<RequireAdmin />` and linked from `AdminDashboardPage.tsx`. Supports member search/selection, monthly upsert (`onConflict: 'member_id,year,month'`), existing-record notice, quick row edit, filtering by search/year/month/status, total actual paid display, and accessible Bengali loading/empty/validation/error states.
+- Added read-only `MemberDonationHistory` (`src/features/donations/MemberDonationHistory.tsx`) on `/member/dashboard` showing the signed-in member's own donation rows under existing RLS and total actual paid amount.
+- No migrations or RLS changes needed.
+- Local checks actually run:
+  - `GET /rest/v1/donations` as `anon` -> `HTTP 401`.
+  - Rolled-back SQL check for `member` (own rows only, other=0, insert blocked) and `admin` (upsert updates single row for `member_id, year, month`).
+  - `npm.cmd run build` and `npx.cmd oxlint`.
+- Not browser-tested or payment-gateway tested.

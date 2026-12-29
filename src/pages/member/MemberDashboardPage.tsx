@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/features/auth/useAuth'
+import { MemberDonationHistory } from '@/features/donations/MemberDonationHistory'
 import { supabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
 
@@ -147,6 +148,8 @@ export function MemberDashboardPage() {
           </section>
         </div>
       )}
+
+      <MemberDonationHistory />
     </main>
   )
 }

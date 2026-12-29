@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { BookOpen, Users, ArrowLeftRight } from 'lucide-react'
+import { BookOpen, Users, ArrowLeftRight, Wallet } from 'lucide-react'
 
 export function AdminDashboardPage() {
   return (
@@ -45,6 +45,21 @@ export function AdminDashboardPage() {
             </h2>
             <p className="mt-1 font-body text-sm text-ink-soft">
               সদস্য তালিকা, নতুন সদস্য তৈরি, প্রোফাইল সম্পাদনা ও পাসওয়ার্ড রিসেট করুন।
+            </p>
+          </div>
+        </Link>
+
+        <Link
+          to="/admin/donations"
+          className="group flex items-start gap-4 border border-line bg-paper p-5 transition-colors hover:border-teal"
+        >
+          <Wallet className="mt-0.5 size-6 shrink-0 text-teal" aria-hidden="true" />
+          <div>
+            <h2 className="font-display text-xl text-ink group-hover:text-teal">
+              অনুদান ব্যবস্থাপনা
+            </h2>
+            <p className="mt-1 font-body text-sm text-ink-soft">
+              সদস্যদের মাসিক অনুদান সংরক্ষণ, হালনাগাদ ও তালিকা দেখুন।
             </p>
           </div>
         </Link>
