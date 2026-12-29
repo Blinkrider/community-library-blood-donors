@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 
 type Member = { id: string; name: string; phone: string }
-type Copy = { id: string; copy_code: string; book_id: string; title: string }
+type Copy = { id: string; copy_code: string; book_id: string; title: string; status: string }
 type Loan = { id: string; member_id: string; book_copy_id: string; issued_at: string; due_at: string | null }
 
 function message(error: unknown) {
@@ -24,9 +24,9 @@ export function LoanManagementPage() {
     return data
   } })
   const copies = useQuery({ queryKey: ['loan-copies'], queryFn: async (): Promise<Copy[]> => {
-    const { data, error } = await supabase.from('book_inventory').select('id,copy_code,book_id,books(title)').eq('status', 'available').order('copy_code')
+    const { data, error } = await supabase.from('book_inventory').select('id,copy_code,book_id,status,books(title)').order('copy_code')
     if (error) throw error
-    return (data ?? []).map((row) => ({ id: row.id, copy_code: row.copy_code, book_id: row.book_id, title: Array.isArray(row.books) ? row.books[0]?.title ?? 'বই' : row.books?.title ?? 'বই' }))
+    return (data ?? []).map((row) => ({ id: row.id, copy_code: row.copy_code, book_id: row.book_id, status: row.status, title: Array.isArray(row.books) ? row.books[0]?.title ?? 'বই' : row.books?.title ?? 'বই' }))
   } })
   const loans = useQuery({ queryKey: ['active-loans'], queryFn: async (): Promise<Loan[]> => {
     const { data, error } = await supabase.from('loans').select('id,member_id,book_copy_id,issued_at,due_at').is('returned_at', null).order('due_at')
@@ -55,7 +55,7 @@ export function LoanManagementPage() {
       <h2 className="font-display text-xl">নতুন বই ইস্যু</h2>
       {members.isError || copies.isError ? <p role="alert" className="mt-3">সদস্য বা কপির তালিকা আনা যায়নি।</p> : <form className="mt-4 grid gap-3 sm:grid-cols-3" onSubmit={(event) => { event.preventDefault(); issue.mutate() }}>
         <label className="grid gap-1 text-sm">সদস্য<select required value={memberId} onChange={(e) => setMemberId(e.target.value)} className="border border-line bg-paper p-2"><option value="">সদস্য বাছুন</option>{members.data?.map((member) => <option key={member.id} value={member.id}>{member.name} · {member.phone}</option>)}</select></label>
-        <label className="grid gap-1 text-sm">বইয়ের কপি<select required value={copyId} onChange={(e) => setCopyId(e.target.value)} className="border border-line bg-paper p-2"><option value="">কপি বাছুন</option>{copies.data?.map((copy) => <option key={copy.id} value={copy.id}>{copy.title} · {copy.copy_code}</option>)}</select></label>
+        <label className="grid gap-1 text-sm">বইয়ের কপি<select required value={copyId} onChange={(e) => setCopyId(e.target.value)} className="border border-line bg-paper p-2"><option value="">কপি বাছুন</option>{copies.data?.filter((copy) => copy.status === 'available').map((copy) => <option key={copy.id} value={copy.id}>{copy.title} · {copy.copy_code}</option>)}</select></label>
         <label className="grid gap-1 text-sm">ফেরতের সময় (ঐচ্ছিক)<input type="datetime-local" value={dueAt} onChange={(e) => setDueAt(e.target.value)} className="border border-line bg-paper p-2" /></label>
         <button disabled={issue.isPending || members.isLoading || copies.isLoading} className="bg-teal-deep px-4 py-2 text-paper sm:col-span-3">{issue.isPending ? 'ইস্যু হচ্ছে…' : 'বই ইস্যু করুন'}</button>
       </form>}
@@ -63,3 +63,4 @@ export function LoanManagementPage() {
     <section><h2 className="mb-3 font-display text-xl">সক্রিয় ঋণ</h2>{loans.isLoading ? <p>তালিকা লোড হচ্ছে…</p> : loans.isError ? <p role="alert">ঋণের তালিকা আনা যায়নি।</p> : !loans.data?.length ? <p className="border border-line p-5 text-ink-soft">এখন কোনো সক্রিয় ঋণ নেই।</p> : <div className="grid gap-3">{loans.data.map((loan) => { const member = members.data?.find((item) => item.id === loan.member_id); const copy = copies.data?.find((item) => item.id === loan.book_copy_id); return <article key={loan.id} className="border border-line bg-paper p-4"><p className="font-medium text-ink">{member?.name ?? 'সদস্য'} · {copy?.title ?? 'বই'} ({copy?.copy_code ?? 'কপি'})</p><p className="mt-1 text-sm text-ink-soft">ইস্যু: {new Date(loan.issued_at).toLocaleDateString('bn-BD')} · ফেরত: {loan.due_at ? new Date(loan.due_at).toLocaleDateString('bn-BD') : 'নির্ধারিত নয়'}</p><div className="mt-3 flex flex-wrap gap-2"><input aria-label="নতুন ফেরতের তারিখ" type="datetime-local" value={renewDates[loan.id] ?? ''} onChange={(e) => setRenewDates({ ...renewDates, [loan.id]: e.target.value })} className="border border-line bg-paper px-2 py-1" /><button disabled={!renewDates[loan.id] || renew.isPending} onClick={() => renew.mutate({ id: loan.id, date: renewDates[loan.id] })} className="border border-line px-3 py-1 text-sm">মেয়াদ বাড়ান</button><button disabled={returnLoan.isPending} onClick={() => returnLoan.mutate(loan.id)} className="border border-line px-3 py-1 text-sm">ফেরত নিন</button></div></article> })}</div>}</section>
   </main>
 }
+
