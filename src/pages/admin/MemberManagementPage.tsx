@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
 import { AddMemberForm } from '@/features/members/AddMemberForm'
 import { EditMemberForm } from '@/features/members/EditMemberForm'
+import { ResetPasswordForm } from '@/features/members/ResetPasswordForm'
 import { supabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
 
@@ -18,6 +19,7 @@ export function MemberManagementPage() {
   const [appliedSearch, setAppliedSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
   const [editingMember, setEditingMember] = useState<MemberRow | null>(null)
+  const [resettingMember, setResettingMember] = useState<MemberRow | null>(null)
   const [actionMessage, setActionMessage] = useState('')
 
   const membersQuery = useQuery({
@@ -91,6 +93,18 @@ export function MemberManagementPage() {
           onClose={() => setEditingMember(null)}
           onSaved={(msg) => {
             setEditingMember(null)
+            setActionMessage(msg)
+          }}
+        />
+      )}
+
+      {resettingMember && (
+        <ResetPasswordForm
+          key={resettingMember.id}
+          member={resettingMember}
+          onClose={() => setResettingMember(null)}
+          onReset={(msg) => {
+            setResettingMember(null)
             setActionMessage(msg)
           }}
         />
@@ -231,16 +245,30 @@ export function MemberManagementPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActionMessage('')
-                          setEditingMember(member)
-                        }}
-                        className="rounded-sm border border-line px-2.5 py-1 text-xs text-ink-soft hover:border-teal hover:text-teal"
-                      >
-                        সম্পাদনা
-                      </button>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActionMessage('')
+                            setResettingMember(null)
+                            setEditingMember(member)
+                          }}
+                          className="rounded-sm border border-line px-2.5 py-1 text-xs text-ink-soft hover:border-teal hover:text-teal"
+                        >
+                          সম্পাদনা
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActionMessage('')
+                            setEditingMember(null)
+                            setResettingMember(member)
+                          }}
+                          className="rounded-sm border border-line px-2.5 py-1 text-xs text-ink-soft hover:border-gold hover:text-gold"
+                        >
+                          পাসওয়ার্ড রিসেট
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
