@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
+import { useAuth } from '@/features/auth/useAuth'
 import { AddMemberForm } from '@/features/members/AddMemberForm'
 import { EditMemberForm } from '@/features/members/EditMemberForm'
 import { ResetPasswordForm } from '@/features/members/ResetPasswordForm'
+import { ToggleActiveConfirm } from '@/features/members/ToggleActiveConfirm'
 import { supabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
 
@@ -15,11 +17,13 @@ function sanitizeOrSearch(raw: string): string {
 }
 
 export function MemberManagementPage() {
+  const { member: currentAdmin } = useAuth()
   const [searchInput, setSearchInput] = useState('')
   const [appliedSearch, setAppliedSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
   const [editingMember, setEditingMember] = useState<MemberRow | null>(null)
   const [resettingMember, setResettingMember] = useState<MemberRow | null>(null)
+  const [togglingMember, setTogglingMember] = useState<MemberRow | null>(null)
   const [actionMessage, setActionMessage] = useState('')
 
   const membersQuery = useQuery({
@@ -105,6 +109,18 @@ export function MemberManagementPage() {
           onClose={() => setResettingMember(null)}
           onReset={(msg) => {
             setResettingMember(null)
+            setActionMessage(msg)
+          }}
+        />
+      )}
+
+      {togglingMember && (
+        <ToggleActiveConfirm
+          key={togglingMember.id}
+          member={togglingMember}
+          onClose={() => setTogglingMember(null)}
+          onCompleted={(msg) => {
+            setTogglingMember(null)
             setActionMessage(msg)
           }}
         />
@@ -250,6 +266,7 @@ export function MemberManagementPage() {
                           type="button"
                           onClick={() => {
                             setActionMessage('')
+                            setTogglingMember(null)
                             setResettingMember(null)
                             setEditingMember(member)
                           }}
@@ -261,6 +278,7 @@ export function MemberManagementPage() {
                           type="button"
                           onClick={() => {
                             setActionMessage('')
+                            setTogglingMember(null)
                             setEditingMember(null)
                             setResettingMember(member)
                           }}
@@ -268,6 +286,32 @@ export function MemberManagementPage() {
                         >
                           পাসওয়ার্ড রিসেট
                         </button>
+                        {currentAdmin?.id === member.id ? (
+                          <span
+                            title="নিজের অ্যাকাউন্ট নিষ্ক্রিয় করা যাবে না"
+                            className="inline-flex items-center px-2 py-1 text-xs text-ink-soft/60"
+                          >
+                            নিজের অ্যাকাউন্ট
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActionMessage('')
+                              setEditingMember(null)
+                              setResettingMember(null)
+                              setTogglingMember(member)
+                            }}
+                            className={[
+                              'rounded-sm border px-2.5 py-1 text-xs',
+                              member.is_active
+                                ? 'border-line text-maroon hover:border-maroon'
+                                : 'border-line text-teal hover:border-teal',
+                            ].join(' ')}
+                          >
+                            {member.is_active ? 'নিষ্ক্রিয় করুন' : 'সক্রিয় করুন'}
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
