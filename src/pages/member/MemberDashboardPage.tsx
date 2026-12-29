@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/features/auth/useAuth'
 import { MemberDonationHistory } from '@/features/donations/MemberDonationHistory'
+import { LoanCountdown } from '@/features/loans/LoanCountdown'
 import { supabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
 
@@ -20,18 +21,6 @@ function isOverdue(loan: MyLoan): boolean {
   return loan.returned_at === null && loan.due_at !== null && new Date(loan.due_at).getTime() < Date.now()
 }
 
-function getDueCountdown(iso: string | null): string {
-  if (!iso) return 'ফেরতের তারিখ নির্ধারিত নয়'
-  const due = new Date(iso)
-  const dueDay = Date.UTC(due.getFullYear(), due.getMonth(), due.getDate())
-  const today = new Date()
-  const todayDay = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())
-  const days = Math.round((dueDay - todayDay) / 86_400_000)
-  if (days < 0) return `${Math.abs(days)} দিন মেয়াদ পেরিয়েছে`
-  if (days === 0) return 'আজ ফেরতের শেষ দিন'
-  return `${days} দিন বাকি`
-}
-
 export function MemberDashboardPage() {
   const { member } = useAuth()
 
@@ -48,6 +37,7 @@ export function MemberDashboardPage() {
   const loans = loansQuery.data ?? []
   const currentLoans = loans.filter((l) => l.returned_at === null)
   const pastLoans = loans.filter((l) => l.returned_at !== null)
+  const uniqueBooksRead = new Set(pastLoans.map((l) => l.book_id)).size
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
@@ -58,13 +48,8 @@ export function MemberDashboardPage() {
         সদস্য ড্যাশবোর্ড
       </h1>
       <p className="mt-2 font-body text-sm text-ink-soft">
-        {member ? `স্বাগতম, ${member.name}।` : ''} আপনার বর্তমান ধার করা বই ও পূর্বের ইতিহাস এখানে দেখুন।
+        {member ? `স্বাগতম, ${member.name}।` : ''} আপনার বর্তমান ধার করা বই, সময়সীমা ও পঠিত বইয়ের তালিকা এখানে দেখুন।
       </p>
-      {member && (
-        <p className="mt-3 inline-flex border border-line bg-paper px-3 py-2 font-body text-sm text-ink">
-          রক্তের গ্রুপ: <span className="ml-1 font-semibold">{member.blood_group ?? 'তথ্য যোগ করা হয়নি'}</span>
-        </p>
-      )}
 
       {loansQuery.isLoading ? (
         <p className="mt-8 font-body text-sm text-ink-soft" role="status">
@@ -79,6 +64,21 @@ export function MemberDashboardPage() {
         </div>
       ) : (
         <div className="mt-8 space-y-10">
+          <section aria-label="পাঠের সারসংক্ষেপ" className="grid gap-4 sm:grid-cols-3">
+            <div className="border border-line bg-paper p-4">
+              <p className="font-body text-xs text-ink-soft">বর্তমান ধার</p>
+              <p className="mt-1 font-display text-3xl text-teal">{currentLoans.length}</p>
+            </div>
+            <div className="border border-line bg-paper p-4">
+              <p className="font-body text-xs text-ink-soft">পঠিত বই (অনন্য)</p>
+              <p className="mt-1 font-display text-3xl text-gold">{uniqueBooksRead}</p>
+            </div>
+            <div className="border border-line bg-paper p-4">
+              <p className="font-body text-xs text-ink-soft">মোট ফেরত</p>
+              <p className="mt-1 font-display text-3xl text-ink">{pastLoans.length}</p>
+            </div>
+          </section>
+
           <section aria-labelledby="current-loans-heading">
             <h2 id="current-loans-heading" className="font-display text-2xl text-ink">
               বর্তমান ধার করা বই ({currentLoans.length})
@@ -95,7 +95,7 @@ export function MemberDashboardPage() {
                   return (
                     <article
                       key={loan.loan_id}
-                      className="flex flex-wrap items-center justify-between gap-4 border border-line bg-paper p-4"
+                      className="flex flex-wrap items-start justify-between gap-4 border border-line bg-paper p-4"
                     >
                       <div>
                         <Link
@@ -107,9 +107,7 @@ export function MemberDashboardPage() {
                         <p className="mt-1 font-body text-xs text-ink-soft">
                           কপি কোড: <span className="font-medium text-ink">{loan.copy_code}</span> · ইস্যু: {formatDate(loan.issued_at)} · ফেরতের শেষ তারিখ: {formatDate(loan.due_at)}
                         </p>
-                        <p className={['mt-2 font-body text-sm font-medium', overdue ? 'text-maroon' : 'text-teal'].join(' ')}>
-                          {getDueCountdown(loan.due_at)}
-                        </p>
+                        <LoanCountdown dueAt={loan.due_at} />
                       </div>
                       <span
                         className={[
@@ -128,7 +126,7 @@ export function MemberDashboardPage() {
 
           <section aria-labelledby="past-loans-heading">
             <h2 id="past-loans-heading" className="font-display text-2xl text-ink">
-              পূর্বের ফেরত দেওয়া বই ({pastLoans.length})
+              পঠিত ও ফেরত দেওয়া বই ({pastLoans.length})
             </h2>
 
             {pastLoans.length === 0 ? (
