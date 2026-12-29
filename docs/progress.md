@@ -383,3 +383,9 @@ All planned Phase 6 (Member Management) features are implemented and committed:
 - Migration 20261229000023_loan_workflow_rpcs.sql and regenerated src/types/database.ts are applied/generated locally and now committed with this step.
 - Verification: build and Oxlint passed. Manual local browser flow passed: issue BK-001 to an active test member, renew due date, return copy; success messages appeared and BK-001 returned to available options. True multi-session concurrency remains untested. Hosted Supabase remains undeployed.
 
+
+## Phase 7 Step 2: Member Dashboard Loans (2026-12-30)
+
+- Added migration `20261230000024_member_own_loans_rpc.sql` (`get_my_loans()`, `SECURITY DEFINER`, empty `search_path`, explicit `m.auth_user_id = auth.uid() and m.is_active = true`, granted only to `authenticated`) so active members can read their own loans with `book_title` and `copy_code` without opening `book_inventory` to direct queries.
+- Regenerated `src/types/database.ts` and implemented `/member/dashboard` (`src/pages/member/MemberDashboardPage.tsx`) showing current loans (with overdue badge) separately from returned history, with Bengali loading, empty, and error states and no member-side loan actions.
+- Remaining Phase 7 work: end-to-end browser verification of `/member/dashboard` and true multi-session concurrency testing of `000023`.

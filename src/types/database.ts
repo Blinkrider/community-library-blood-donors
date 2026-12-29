@@ -548,6 +548,11 @@ isOneToOne: false
             "current_member_id":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"get_my_loans":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "book_id": string,"book_title": string,"copy_code": string,"due_at": string,"issued_at": string,"loan_id": string,"returned_at": string
+            }[]
+                           },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
