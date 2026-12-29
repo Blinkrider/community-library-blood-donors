@@ -376,3 +376,10 @@ All planned Phase 6 (Member Management) features are implemented and committed:
 - Migration `20261229000023_loan_workflow_rpcs.sql` (`issue_book`, `renew_loan`, `return_book`) is applied and verified against local Supabase (leaving `000023` and regenerated `src/types/database.ts` uncommitted for now).
 - Phase 7 loan-management UI has not started.
 - True multi-session concurrency tests (parallel archive-vs-issue, double-issue, return-vs-renew) remain untested.
+
+## Phase 7 — Loan workflow (local)
+
+- Added the admin /admin/loans page for issuing available copies to active members, renewing active loans, and recording returns through the issue_book, enew_loan, and eturn_book RPCs. Linked it from the admin dashboard.
+- Migration 20261229000023_loan_workflow_rpcs.sql and regenerated src/types/database.ts are applied/generated locally and now committed with this step.
+- Verification: build and Oxlint passed. Manual local browser flow passed: issue BK-001 to an active test member, renew due date, return copy; success messages appeared and BK-001 returned to available options. True multi-session concurrency remains untested. Hosted Supabase remains undeployed.
+

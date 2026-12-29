@@ -551,6 +551,15 @@ isOneToOne: false
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"issue_book":
+{ Args: { "p_book_copy_id": string,"p_due_at"?: string,"p_member_id": string }; Returns: string
+                           },
+"renew_loan":
+{ Args: { "p_loan_id": string,"p_new_due_at": string }; Returns: undefined
+                           },
+"return_book":
+{ Args: { "p_loan_id": string }; Returns: undefined
+                           },
 "save_book_with_authors":
 { Args: { "p_author_ids"?: (string)[],"p_book_id"?: string,"p_category_id"?: string,"p_cover_url"?: string,"p_description"?: string,"p_edition"?: string,"p_isbn"?: string,"p_language_id"?: string,"p_original_title"?: string,"p_publication_year"?: number,"p_publisher_id"?: string,"p_title"?: string,"p_volume"?: string }; Returns: string
                            },
