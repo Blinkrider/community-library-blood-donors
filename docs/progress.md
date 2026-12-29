@@ -1,9 +1,12 @@
 # Progress
 
-**Current phase:** Phase 4 core complete (Steps 1-6 done: migration 000021,
-public catalog, book detail page, admin book management, inline lookup
-selection/creation, and physical copy management). Deferred Phase 4 items:
-cover upload, author/publisher pages, subcategory UI.
+**Current phase:** Phase 6 (Member Management) complete across Steps 1-4
+(list/search/filter, public signup disabled, inactive-member RLS
+hardening, create-member form, admin nav, edit profile + pledge history,
+password reset, deactivate/reactivate with unreturned-book warning and
+self-block). Loan RPC migration `000023` is applied and verified on local
+Supabase (uncommitted, along with regenerated `src/types/database.ts`).
+Phase 7 UI has not started.
 
 ## Completed tasks (Phase 2)
 
@@ -355,3 +358,21 @@ WAITING FOR APPROVAL: YES
 
 - Set `"enable_signup": false` in `supabase/config.jsonc` (keeping `auth.email.enabled: true` for synthetic-email login).
 - **Deployment note:** Hosted Supabase must also have public sign-ups disabled (`enable_signup = false`) at deployment.
+
+## Phase 6 Completion Summary (2026-12-30)
+
+All planned Phase 6 (Member Management) features are implemented and committed:
+- Member list, search (name/phone), and active/inactive filter (`0dca0c9`).
+- Inactive-member RLS hardening via migration `000022` and `AuthProvider` sign-out (`2d8eafe`).
+- Public sign-up disabled in local `supabase/config.jsonc` (`a0d05f7`; also required on hosted Supabase at deployment).
+- Secure member creation via `create-member` Edge Function, no `is_admin` field (`6fdf067`).
+- Visible admin navigation to `/admin/books` and `/admin/members` (`99ad034`).
+- Profile editing (no phone, no `is_admin`) with `member_pledge_history` recording on pledge changes (`06aaa91`).
+- Password reset via `reset-member-password` Edge Function (`4ab7e6c`).
+- Deactivate/reactivate with confirmation dialog, unreturned-book warning, and self-deactivation block (`8f2da72`).
+
+## Phase 7 Backend Prep Note (2026-12-30)
+
+- Migration `20261229000023_loan_workflow_rpcs.sql` (`issue_book`, `renew_loan`, `return_book`) is applied and verified against local Supabase (leaving `000023` and regenerated `src/types/database.ts` uncommitted for now).
+- Phase 7 loan-management UI has not started.
+- True multi-session concurrency tests (parallel archive-vs-issue, double-issue, return-vs-renew) remain untested.
