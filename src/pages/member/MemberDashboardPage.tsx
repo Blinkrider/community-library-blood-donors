@@ -20,6 +20,18 @@ function isOverdue(loan: MyLoan): boolean {
   return loan.returned_at === null && loan.due_at !== null && new Date(loan.due_at).getTime() < Date.now()
 }
 
+function getDueCountdown(iso: string | null): string {
+  if (!iso) return 'ফেরতের তারিখ নির্ধারিত নয়'
+  const due = new Date(iso)
+  const dueDay = Date.UTC(due.getFullYear(), due.getMonth(), due.getDate())
+  const today = new Date()
+  const todayDay = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())
+  const days = Math.round((dueDay - todayDay) / 86_400_000)
+  if (days < 0) return `${Math.abs(days)} দিন মেয়াদ পেরিয়েছে`
+  if (days === 0) return 'আজ ফেরতের শেষ দিন'
+  return `${days} দিন বাকি`
+}
+
 export function MemberDashboardPage() {
   const { member } = useAuth()
 
@@ -48,6 +60,11 @@ export function MemberDashboardPage() {
       <p className="mt-2 font-body text-sm text-ink-soft">
         {member ? `স্বাগতম, ${member.name}।` : ''} আপনার বর্তমান ধার করা বই ও পূর্বের ইতিহাস এখানে দেখুন।
       </p>
+      {member && (
+        <p className="mt-3 inline-flex border border-line bg-paper px-3 py-2 font-body text-sm text-ink">
+          রক্তের গ্রুপ: <span className="ml-1 font-semibold">{member.blood_group ?? 'তথ্য যোগ করা হয়নি'}</span>
+        </p>
+      )}
 
       {loansQuery.isLoading ? (
         <p className="mt-8 font-body text-sm text-ink-soft" role="status">
@@ -89,6 +106,9 @@ export function MemberDashboardPage() {
                         </Link>
                         <p className="mt-1 font-body text-xs text-ink-soft">
                           কপি কোড: <span className="font-medium text-ink">{loan.copy_code}</span> · ইস্যু: {formatDate(loan.issued_at)} · ফেরতের শেষ তারিখ: {formatDate(loan.due_at)}
+                        </p>
+                        <p className={['mt-2 font-body text-sm font-medium', overdue ? 'text-maroon' : 'text-teal'].join(' ')}>
+                          {getDueCountdown(loan.due_at)}
                         </p>
                       </div>
                       <span
