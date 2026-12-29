@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
 import { AddMemberForm } from '@/features/members/AddMemberForm'
+import { EditMemberForm } from '@/features/members/EditMemberForm'
 import { supabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
 
@@ -16,6 +17,8 @@ export function MemberManagementPage() {
   const [searchInput, setSearchInput] = useState('')
   const [appliedSearch, setAppliedSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
+  const [editingMember, setEditingMember] = useState<MemberRow | null>(null)
+  const [actionMessage, setActionMessage] = useState('')
 
   const membersQuery = useQuery({
     queryKey: ['admin-members', appliedSearch, statusFilter],
@@ -71,6 +74,27 @@ export function MemberManagementPage() {
       </div>
 
       <AddMemberForm />
+
+      {actionMessage && (
+        <p
+          role="status"
+          className="mt-6 border border-teal/40 bg-teal/5 p-3 font-body text-sm text-teal"
+        >
+          {actionMessage}
+        </p>
+      )}
+
+      {editingMember && (
+        <EditMemberForm
+          key={editingMember.id}
+          member={editingMember}
+          onClose={() => setEditingMember(null)}
+          onSaved={(msg) => {
+            setEditingMember(null)
+            setActionMessage(msg)
+          }}
+        />
+      )}
 
       <search className="mt-6">
         <form
@@ -164,6 +188,7 @@ export function MemberManagementPage() {
                   <th className="px-4 py-3 font-medium">মাসিক অঙ্গীকার</th>
                   <th className="px-4 py-3 font-medium">ভূমিকা</th>
                   <th className="px-4 py-3 font-medium">অবস্থা</th>
+                  <th className="px-4 py-3 font-medium">কার্যক্রম</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line/70">
@@ -204,6 +229,18 @@ export function MemberManagementPage() {
                       >
                         {member.is_active ? 'সক্রিয়' : 'নিষ্ক্রিয়'}
                       </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActionMessage('')
+                          setEditingMember(member)
+                        }}
+                        className="rounded-sm border border-line px-2.5 py-1 text-xs text-ink-soft hover:border-teal hover:text-teal"
+                      >
+                        সম্পাদনা
+                      </button>
                     </td>
                   </tr>
                 ))}
