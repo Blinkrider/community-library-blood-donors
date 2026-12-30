@@ -66,24 +66,6 @@ export function Header() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          {isAdmin && (
-            <>
-              <NavLink
-                to="/admin/books"
-                className={navLinkClass}
-                onClick={() => setMenuOpen(false)}
-              >
-                বই ব্যবস্থাপনা
-              </NavLink>
-              <NavLink
-                to="/admin/members"
-                className={navLinkClass}
-                onClick={() => setMenuOpen(false)}
-              >
-                সদস্য ব্যবস্থাপনা
-              </NavLink>
-            </>
-          )}
           {member ? (
             <>
               <Link
@@ -188,16 +170,6 @@ export function Header() {
               <LogIn className="size-4" aria-hidden="true" />
               সদস্য লগইন
             </Link>
-          )}
-          {isAdmin && (
-            <>
-              <NavLink to="/admin/books" className={navLinkClass}>
-                বই ব্যবস্থাপনা
-              </NavLink>
-              <NavLink to="/admin/members" className={navLinkClass}>
-                সদস্য ব্যবস্থাপনা
-              </NavLink>
-            </>
           )}
         </nav>
       )}
