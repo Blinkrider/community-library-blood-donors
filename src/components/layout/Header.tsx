@@ -53,16 +53,6 @@ export function Header() {
               {item.label}
             </NavLink>
           ))}
-          {isAdmin && (
-            <>
-              <NavLink to="/admin/books" className={navLinkClass}>
-                বই ব্যবস্থাপনা
-              </NavLink>
-              <NavLink to="/admin/members" className={navLinkClass}>
-                সদস্য ব্যবস্থাপনা
-              </NavLink>
-            </>
-          )}
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
@@ -124,24 +114,6 @@ export function Header() {
               {item.label}
             </NavLink>
           ))}
-          {isAdmin && (
-            <>
-              <NavLink
-                to="/admin/books"
-                className={navLinkClass}
-                onClick={() => setMenuOpen(false)}
-              >
-                বই ব্যবস্থাপনা
-              </NavLink>
-              <NavLink
-                to="/admin/members"
-                className={navLinkClass}
-                onClick={() => setMenuOpen(false)}
-              >
-                সদস্য ব্যবস্থাপনা
-              </NavLink>
-            </>
-          )}
           {member ? (
             <div className="mt-2 flex flex-col gap-2 border-t border-line/60 pt-2">
               <Link
