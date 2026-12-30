@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { MapPin, Phone, Send } from 'lucide-react'
+import { MapPin, Phone } from 'lucide-react'
 
 const currentYear = new Date().getFullYear()
 
@@ -54,12 +54,6 @@ export function Footer() {
             <li>
               <a href="https://www.instagram.com/IbnUthaymeenDawahCentre" target="_blank" rel="noreferrer" className="text-paper/80 transition-colors hover:text-gold-light">
                 ইনস্টাগ্রাম
-              </a>
-            </li>
-            <li>
-              <a href="https://t.me/FhHoEMRsFFXIMTf7dauL68" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-paper/80 transition-colors hover:text-gold-light">
-                <Send className="size-3.5" aria-hidden="true" />
-                <span>টেলিগ্রাম</span>
               </a>
             </li>
             <li>
