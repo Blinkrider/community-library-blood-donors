@@ -423,3 +423,9 @@ All planned Phase 6 (Member Management) features are implemented and committed:
   - **Donations (actual paid):** this month and this year (reusing `calculateActualPaidTotal()` on `public.donations`, counting only `paid`/`partial`, never pledges).
   - **Notices & Blood Donors:** published notices count and active consenting blood donors count (`blood_donor_directory_public`).
 - No mutations added; existing management link cards kept below the overview.
+
+## Bug Fixes from Manual Browser Testing (2026-12-30)
+
+- **`b886a91` — Duplicate admin nav links (`Header.tsx`):** Removed duplicate `বই ব্যবস্থাপনা` and `সদস্য ব্যবস্থাপনা` blocks that rendered twice in both desktop and mobile nav. Verified no other admin links (Loans, Donations) are duplicated.
+- **`be9c3d9` — Hero heading contrast (`HomePage.tsx`):** Added `text-paper` on the hero `<h1>` to override the base `h1 { @apply text-ink }` rule in `src/index.css`.
+- **New arrivals book covers:** Verified in local `public.books` that 3 of 4 books have empty/null `cover_url` (data gap, not a rendering bug; no code changed).
