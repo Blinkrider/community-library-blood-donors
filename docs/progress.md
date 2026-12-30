@@ -429,3 +429,10 @@ All planned Phase 6 (Member Management) features are implemented and committed:
 - **`b886a91` — Duplicate admin nav links (`Header.tsx`):** Removed duplicate `বই ব্যবস্থাপনা` and `সদস্য ব্যবস্থাপনা` blocks that rendered twice in both desktop and mobile nav. Verified no other admin links (Loans, Donations) are duplicated.
 - **`be9c3d9` — Hero heading contrast (`HomePage.tsx`):** Added `text-paper` on the hero `<h1>` to override the base `h1 { @apply text-ink }` rule in `src/index.css`.
 - **New arrivals book covers:** Verified in local `public.books` that 3 of 4 books have empty/null `cover_url` (data gap, not a rendering bug; no code changed).
+
+## Public Leaflet Content Update (2026-12-30)
+
+- Updated `HomePage.tsx` hero subtitle with the center's mission statement and linked `বিস্তারিত জানুন` to `/about`.
+- Updated `Footer.tsx` with real Instagram (`IbnUthaymeenDawahCentre`) and Telegram (`t.me/FhHoEMRsFFXIMTf7dauL68`) links.
+- Updated `AboutPage.tsx` with the center's printed leaflet sections (1. লক্ষ্য, 2. দাওয়াহ কার্যক্রমসমূহ, 4. সংকলন ও সম্পাদনা, 5. ইবনু তাইমিয়্যাহ ﷻ pull-quote, 6. সদকায়ে জারিয়াহ্ ও বিকাশ/নগদ তথ্য, 7. প্রতিষ্ঠান পরিচিতি).
+- Left Section 3 (২৪ দফা বিশ্বাস) with a notice pending the full 1–24 transcription text, and flagged the clipped end of `সামাজিক কার্যক্রম` for user review.
