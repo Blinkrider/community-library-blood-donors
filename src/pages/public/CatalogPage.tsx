@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
 import { BookCover } from '@/components/books/BookCover'
@@ -10,9 +10,10 @@ import {
 } from '@/features/catalog/queries'
 
 export function CatalogPage() {
+  const [searchParams] = useSearchParams()
   const [searchInput, setSearchInput] = useState('')
   const [appliedSearch, setAppliedSearch] = useState('')
-  const [categoryId, setCategoryId] = useState('')
+  const [categoryId, setCategoryId] = useState(() => searchParams.get('category') ?? '')
   const [page, setPage] = useState(1)
 
   const categoriesQuery = useQuery({
