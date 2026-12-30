@@ -137,7 +137,7 @@ export function AboutPage() {
   const [creedOpen, setCreedOpen] = useState(true)
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
       <header className="border-b border-line pb-8">
         <p className="font-body text-sm text-gold">কেন্দ্র পরিচিতি</p>
         <h1 className="mt-2 font-display text-3xl text-ink sm:text-4xl">
@@ -312,6 +312,6 @@ export function AboutPage() {
           </a>
         </p>
       </section>
-    </main>
+    </div>
   )
 }

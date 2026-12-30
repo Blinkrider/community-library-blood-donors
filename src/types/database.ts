@@ -548,6 +548,21 @@ isOneToOne: false
             "current_member_id":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"get_admin_dashboard_stats":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "active_loans": number,"active_members": number,"available_copies": number,"consenting_donors": number,"donations_this_month": number,"donations_this_year": number,"inactive_members": number,"issued_copies": number,"issued_this_month": number,"new_members_this_month": number,"overdue_loans": number,"published_notices": number,"titles": number,"total_copies": number
+            }[]
+                           },
+"get_public_library_stats":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "available_copies": number,"issued_copies": number,"titles": number,"total_copies": number
+            }[]
+                           },
+"search_available_copies":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_search"?: string }; Returns: {
+              "book_id": string,"copy_code": string,"id": string,"title": string
+            }[]
+                           },
 "get_my_loans":
 { Args: Record<PropertyKey, never>; Returns: {
               "book_id": string,"book_title": string,"copy_code": string,"due_at": string,"issued_at": string,"loan_id": string,"returned_at": string

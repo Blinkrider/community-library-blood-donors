@@ -40,7 +40,7 @@ export function MemberDashboardPage() {
   const uniqueBooksRead = new Set(pastLoans.map((l) => l.book_id)).size
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <p className="font-body text-xs uppercase tracking-wider text-gold">
         সদস্য প্যানেল
       </p>
@@ -168,6 +168,6 @@ export function MemberDashboardPage() {
       )}
 
       <MemberDonationHistory />
-    </main>
+    </div>
   )
 }

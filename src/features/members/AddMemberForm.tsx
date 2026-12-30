@@ -41,6 +41,8 @@ export function AddMemberForm() {
   const [password, setPassword] = useState('')
   const [address, setAddress] = useState('')
   const [bloodGroup, setBloodGroup] = useState('')
+  const [donorConsent, setDonorConsent] = useState(false)
+  const [donorAvailable, setDonorAvailable] = useState(true)
   const [monthlyPledge, setMonthlyPledge] = useState('')
   const [successMsg, setSuccessMsg] = useState('')
   const [errorMsg, setErrorMsg] = useState('')
@@ -61,6 +63,10 @@ export function AddMemberForm() {
         throw new Error('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।')
       }
 
+      if (donorConsent && !bloodGroup) {
+        throw new Error('রক্তদাতা হিসেবে তালিকাভুক্ত করতে রক্তের গ্রুপ নির্বাচন করুন।')
+      }
+
       let pledgeValue: number | null = null
       if (monthlyPledge.trim() !== '') {
         const parsed = Number(monthlyPledge)
@@ -78,6 +84,8 @@ export function AddMemberForm() {
           address: address.trim() || null,
           blood_group: bloodGroup || null,
           monthly_pledge: pledgeValue,
+          blood_donor_consent: donorConsent,
+          blood_donor_available: donorAvailable,
         },
       })
 
@@ -208,6 +216,19 @@ export function AddMemberForm() {
             ))}
           </select>
         </label>
+
+        <fieldset className="grid gap-2 font-body text-sm text-ink-soft sm:col-span-2 lg:col-span-3">
+          <legend className="font-medium text-ink">রক্তদাতা তালিকা</legend>
+          <label className="flex min-h-11 items-center gap-3">
+            <input type="checkbox" checked={donorConsent} onChange={(e) => setDonorConsent(e.target.checked)} className="size-5 accent-teal" />
+            সম্মতি আছে — পাবলিক রক্তদাতা তালিকায় দেখান
+          </label>
+          <label className="flex min-h-11 items-center gap-3">
+            <input type="checkbox" checked={donorAvailable} onChange={(e) => setDonorAvailable(e.target.checked)} disabled={!donorConsent} className="size-5 accent-teal disabled:opacity-50" />
+            বর্তমানে রক্তদানের জন্য উপলব্ধ
+          </label>
+          {donorConsent && <p className="text-xs text-ink-soft">নাম ও রক্তের গ্রুপ প্রকাশ্য তালিকায় দেখানো হবে; ফোন নম্বর দেখানো হবে না।</p>}
+        </fieldset>
 
         <label className="grid gap-1 font-body text-sm text-ink-soft">
           মাসিক অঙ্গীকার (টাকা)

@@ -11,6 +11,8 @@ type CreateMemberBody = {
   address?: unknown
   blood_group?: unknown
   monthly_pledge?: unknown
+  blood_donor_consent?: unknown
+  blood_donor_available?: unknown
   is_admin?: unknown
 }
 
@@ -44,6 +46,8 @@ Deno.serve(async (req) => {
       ? body.blood_group.trim()
       : null
   const isAdmin = body.is_admin === true
+  const donorConsent = body.blood_donor_consent === true
+  const donorAvailable = body.blood_donor_available !== false
 
   let monthlyPledge: number | null = null
   if (body.monthly_pledge !== null && body.monthly_pledge !== undefined && body.monthly_pledge !== '') {
@@ -108,6 +112,21 @@ Deno.serve(async (req) => {
       { error: memberInsertError?.message ?? 'Failed to create member profile.' },
       400,
     )
+  }
+
+  if (donorConsent && bloodGroup) {
+    const { error: donorInsertError } = await serviceClient.from('blood_donors').insert({
+      member_id: member.id,
+      blood_group: bloodGroup,
+      consent: true,
+      is_available: donorAvailable,
+    })
+
+    if (donorInsertError) {
+      await serviceClient.from('members').delete().eq('id', member.id)
+      await serviceClient.auth.admin.deleteUser(authData.user.id)
+      return jsonResponse({ error: donorInsertError.message }, 400)
+    }
   }
 
   if (monthlyPledge !== null) {

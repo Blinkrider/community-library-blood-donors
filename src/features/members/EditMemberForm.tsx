@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/features/auth/useAuth'
 import { supabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
@@ -25,12 +25,28 @@ export function EditMemberForm({ member, onClose, onSaved }: EditMemberFormProps
     member.monthly_pledge !== null ? String(member.monthly_pledge) : '',
   )
   const [errorMsg, setErrorMsg] = useState('')
+  const [consentOverride, setConsentOverride] = useState<boolean | null>(null)
+  const [availabilityOverride, setAvailabilityOverride] = useState<boolean | null>(null)
+  const donorQuery = useQuery({
+    queryKey: ['member-blood-donor', member.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('blood_donors').select('blood_group, consent, is_available').eq('member_id', member.id).maybeSingle()
+      if (error) throw error
+      return data
+    },
+  })
+  const donorConsent = consentOverride ?? donorQuery.data?.consent ?? false
+  const donorAvailable = availabilityOverride ?? donorQuery.data?.is_available ?? true
 
   const saveMember = useMutation({
     mutationFn: async () => {
       const trimmedName = name.trim()
       if (!trimmedName) {
         throw new Error('সদস্যের নাম লেখা বাধ্যতামূলক।')
+      }
+
+      if (donorConsent && !bloodGroup) {
+        throw new Error('রক্তদাতা হিসেবে তালিকাভুক্ত করতে রক্তের গ্রুপ নির্বাচন করুন।')
       }
 
       let nextPledge: number | null = null
@@ -54,6 +70,19 @@ export function EditMemberForm({ member, onClose, onSaved }: EditMemberFormProps
 
       if (updateError) throw updateError
 
+      if (donorConsent && bloodGroup) {
+        const { error: donorError } = await supabase.from('blood_donors').upsert({
+          member_id: member.id,
+          blood_group: bloodGroup,
+          consent: true,
+          is_available: donorAvailable,
+        }, { onConflict: 'member_id' })
+        if (donorError) throw donorError
+      } else if (donorQuery.data) {
+        const { error: donorError } = await supabase.from('blood_donors').update({ consent: false }).eq('member_id', member.id)
+        if (donorError) throw donorError
+      }
+
       const prevPledge = member.monthly_pledge
       if (nextPledge !== prevPledge && nextPledge !== null) {
         const { error: pledgeError } = await supabase
@@ -71,6 +100,9 @@ export function EditMemberForm({ member, onClose, onSaved }: EditMemberFormProps
     onSuccess: (savedName) => {
       setErrorMsg('')
       void client.invalidateQueries({ queryKey: ['admin-members'] })
+      void client.invalidateQueries({ queryKey: ['member-blood-donor', member.id] })
+      void client.invalidateQueries({ queryKey: ['public-blood-donors'] })
+      void client.invalidateQueries({ queryKey: ['admin-dashboard-overview'] })
       onSaved(`"${savedName}"-এর তথ্য হালনাগাদ হয়েছে।`)
     },
     onError: (err) => {
@@ -139,6 +171,20 @@ export function EditMemberForm({ member, onClose, onSaved }: EditMemberFormProps
           </select>
         </label>
 
+        <fieldset className="grid gap-2 font-body text-sm text-ink-soft sm:col-span-2">
+          <legend className="font-medium text-ink">রক্তদাতা তালিকা</legend>
+          {donorQuery.isError && <p role="alert" className="text-maroon">রক্তদাতার তথ্য আনা যায়নি।</p>}
+          <label className="flex min-h-11 items-center gap-3">
+            <input type="checkbox" checked={donorConsent} disabled={donorQuery.isLoading} onChange={(e) => setConsentOverride(e.target.checked)} className="size-5 accent-teal" />
+            সম্মতি আছে — পাবলিক রক্তদাতা তালিকায় দেখান
+          </label>
+          <label className="flex min-h-11 items-center gap-3">
+            <input type="checkbox" checked={donorAvailable} disabled={!donorConsent || donorQuery.isLoading} onChange={(e) => setAvailabilityOverride(e.target.checked)} className="size-5 accent-teal disabled:opacity-50" />
+            বর্তমানে রক্তদানের জন্য উপলব্ধ
+          </label>
+          {donorConsent && <p className="text-xs text-ink-soft">নাম ও রক্তের গ্রুপ প্রকাশ্য তালিকায় দেখানো হবে; ফোন নম্বর দেখানো হবে না।</p>}
+        </fieldset>
+
         <label className="grid gap-1 font-body text-sm text-ink-soft">
           মাসিক অঙ্গীকার (টাকা)
           <input
@@ -164,7 +210,7 @@ export function EditMemberForm({ member, onClose, onSaved }: EditMemberFormProps
         <div className="flex gap-2 sm:col-span-2">
           <button
             type="submit"
-            disabled={saveMember.isPending}
+            disabled={saveMember.isPending || donorQuery.isLoading || donorQuery.isError}
             className="rounded-sm bg-teal px-5 py-2 font-body text-sm font-medium text-paper transition-colors hover:bg-teal-deep disabled:opacity-60"
           >
             {saveMember.isPending ? 'সংরক্ষণ হচ্ছে…' : 'সংরক্ষণ করুন'}

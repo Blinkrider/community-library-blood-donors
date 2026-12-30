@@ -13,8 +13,8 @@ const navItems = [
 
 function navLinkClass({ isActive }: { isActive: boolean }) {
   return [
-    'rounded-sm px-1 py-0.5 transition-colors',
-    isActive ? 'text-teal font-medium' : 'text-ink-soft hover:text-teal',
+    'inline-flex min-h-11 items-center rounded-sm border-b-2 px-3 py-2 transition-colors',
+    isActive ? 'border-teal bg-teal/5 font-semibold text-teal' : 'border-transparent text-ink-soft hover:border-line hover:text-teal',
   ].join(' ')
 }
 
@@ -47,7 +47,7 @@ export function Header() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-6 font-body text-sm md:flex">
+        <nav className="hidden items-center gap-2 font-body text-sm lg:flex">
           {navItems.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.to === '/'} className={navLinkClass}>
               {item.label}
@@ -55,7 +55,7 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           {member ? (
             <>
               <Link
@@ -88,7 +88,7 @@ export function Header() {
 
         <button
           type="button"
-          className="inline-flex items-center justify-center rounded-sm p-2 text-ink md:hidden"
+          className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-sm p-2 text-ink lg:hidden"
           aria-expanded={menuOpen}
           aria-controls="mobile-nav"
           onClick={() => setMenuOpen((open) => !open)}
@@ -101,7 +101,7 @@ export function Header() {
       {menuOpen && (
         <nav
           id="mobile-nav"
-          className="flex flex-col gap-1 border-t border-line/70 bg-paper px-4 pb-4 pt-2 font-body text-sm md:hidden"
+          className="flex flex-col gap-1 border-t border-line/70 bg-paper px-4 pb-4 pt-2 font-body text-sm lg:hidden"
         >
           {navItems.map((item) => (
             <NavLink

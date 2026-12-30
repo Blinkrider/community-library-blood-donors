@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { BookOpen, Users, ArrowLeftRight, Wallet, Megaphone } from 'lucide-react'
-import { calculateActualPaidTotal } from '@/features/donations/constants'
 import { supabase } from '@/lib/supabase'
 
 type AdminOverview = {
@@ -32,83 +31,19 @@ type AdminOverview = {
 }
 
 async function fetchAdminOverview(): Promise<AdminOverview> {
-  const now = new Date()
-  const currentYear = now.getFullYear()
-  const currentMonth = now.getMonth() + 1
-  const monthStartIso = new Date(currentYear, now.getMonth(), 1).toISOString()
-
-  const [catalogRes, loansRes, membersRes, donationsRes, noticesRes, donorsRes] =
-    await Promise.all([
-      supabase
-        .from('book_catalog_public')
-        .select('total_copies, available_copies, issued_copies'),
-      supabase.from('loans').select('issued_at, due_at, returned_at'),
-      supabase.from('members').select('is_active, created_at'),
-      supabase
-        .from('donations')
-        .select('year, month, amount, status')
-        .eq('year', currentYear),
-      supabase
-        .from('notices')
-        .select('id', { count: 'exact', head: true })
-        .eq('published', true),
-      supabase
-        .from('blood_donor_directory_public')
-        .select('member_id', { count: 'exact', head: true }),
-    ])
-
-  if (catalogRes.error) throw catalogRes.error
-  if (loansRes.error) throw loansRes.error
-  if (membersRes.error) throw membersRes.error
-  if (donationsRes.error) throw donationsRes.error
-  if (noticesRes.error) throw noticesRes.error
-  if (donorsRes.error) throw donorsRes.error
-
-  const books = catalogRes.data ?? []
-  const loans = loansRes.data ?? []
-  const members = membersRes.data ?? []
-  const donations = donationsRes.data ?? []
-
-  const activeLoans = loans.filter((l) => l.returned_at === null)
-  const overdueLoans = activeLoans.filter(
-    (l) => l.due_at !== null && new Date(l.due_at).getTime() < now.getTime(),
-  )
-  const issuedThisMonth = loans.filter((l) => l.issued_at >= monthStartIso).length
-
-  const activeMembers = members.filter((m) => m.is_active).length
-  const inactiveMembers = members.length - activeMembers
-  const newMembersThisMonth = members.filter((m) => m.created_at >= monthStartIso).length
-
-  const thisMonthDonations = donations.filter((d) => d.month === currentMonth)
+  const { data, error } = await supabase.rpc('get_admin_dashboard_stats')
+  if (error) throw error
+  const row = data?.[0]
+  if (!row) throw new Error('পরিসংখ্যান পাওয়া যায়নি।')
 
   return {
-    library: {
-      titles: books.length,
-      totalCopies: books.reduce((sum, b) => sum + b.total_copies, 0),
-      availableCopies: books.reduce((sum, b) => sum + b.available_copies, 0),
-      issuedCopies: books.reduce((sum, b) => sum + b.issued_copies, 0),
-    },
-    loans: {
-      active: activeLoans.length,
-      overdue: overdueLoans.length,
-      issuedThisMonth,
-    },
-    members: {
-      active: activeMembers,
-      inactive: inactiveMembers,
-      newThisMonth: newMembersThisMonth,
-    },
-    donations: {
-      thisMonth: calculateActualPaidTotal(thisMonthDonations),
-      thisYear: calculateActualPaidTotal(donations),
-    },
-    community: {
-      publishedNotices: noticesRes.count ?? 0,
-      consentingDonors: donorsRes.count ?? 0,
-    },
+    library: { titles: row.titles, totalCopies: row.total_copies, availableCopies: row.available_copies, issuedCopies: row.issued_copies },
+    loans: { active: row.active_loans, overdue: row.overdue_loans, issuedThisMonth: row.issued_this_month },
+    members: { active: row.active_members, inactive: row.inactive_members, newThisMonth: row.new_members_this_month },
+    donations: { thisMonth: Number(row.donations_this_month), thisYear: Number(row.donations_this_year) },
+    community: { publishedNotices: row.published_notices, consentingDonors: row.consenting_donors },
   }
 }
-
 export function AdminDashboardPage() {
   const overviewQuery = useQuery({
     queryKey: ['admin-dashboard-overview'],
@@ -118,7 +53,7 @@ export function AdminDashboardPage() {
   const stats = overviewQuery.data
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <p className="font-body text-xs uppercase tracking-wider text-gold">
         অ্যাডমিন প্যানেল
       </p>
@@ -319,6 +254,6 @@ export function AdminDashboardPage() {
           </Link>
         </div>
       </section>
-    </main>
+    </div>
   )
 }

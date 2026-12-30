@@ -22,7 +22,7 @@ export default {
         },
         // Brass/gold leaf accent -- reserved for one emphatic element per screen.
         gold: {
-          DEFAULT: '#A9762A',
+          DEFAULT: '#7D5519',
           light: '#CB9C4E',
         },
         // Oxblood -- overdue states, warnings, leather-binding accent.
@@ -35,8 +35,8 @@ export default {
       },
       fontFamily: {
         // Each stack lets the browser pick the right script per glyph.
-        display: ['Fraunces', '"Noto Serif Bengali"', 'serif'],
-        body: ['Archivo', '"Noto Serif Bengali"', 'serif'],
+        display: ['Noto Serif Bengali', 'Fraunces', 'serif'],
+        body: ['Noto Sans Bengali', 'Archivo', 'sans-serif'],
       },
       maxWidth: {
         prose: '68ch',

@@ -287,7 +287,7 @@ export function BookLoanManagementPage() {
     categories.isError || publishers.isError || languages.isError || authors.isError
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <h1 className="font-display text-3xl text-ink">বই ব্যবস্থাপনা</h1>
       <p className="mt-2 text-sm text-ink-soft">
         বই যোগ করুন, সম্পাদনা করুন অথবা আর্কাইভ ও পুনরায় চালু করুন।
@@ -567,6 +567,6 @@ export function BookLoanManagementPage() {
           ))}
         </div>
       )}
-    </main>
+    </div>
   )
 }

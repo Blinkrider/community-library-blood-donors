@@ -13,6 +13,12 @@
 
   body {
     @apply bg-paper text-ink font-body antialiased;
+    font-size: 16px;
+  }
+
+  :lang(bn) {
+    letter-spacing: normal;
+    text-transform: none;
   }
 
   h1,
@@ -43,6 +49,22 @@
 }
 
 @layer utilities {
+  :lang(bn) {
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  button,
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    min-height: 44px;
+  }
+
+  .text-xs {
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
   /* A quiet repeating lozenge rule -- stands in for a plain border wherever
      a section meets the page, without reaching for a gradient or a shadow. */
   .motif-rule {
