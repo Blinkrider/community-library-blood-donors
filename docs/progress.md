@@ -404,3 +404,11 @@ All planned Phase 6 (Member Management) features are implemented and committed:
   - Rolled-back SQL check for `member` (own rows only, other=0, insert blocked) and `admin` (upsert updates single row for `member_id, year, month`).
   - `npm.cmd run build` and `npx.cmd oxlint`.
 - Not browser-tested or payment-gateway tested.
+
+## Phase 10 — Public site (local implementation)
+
+- Replaced /, /notices, /blood-donors, and /about placeholders with Bengali-first public content and data-backed pages. Notices show published rows only; the donor directory uses lood_donor_directory_public and exposes no phone numbers.
+- Added admin-only /admin/notices create/edit/publish controls using existing notices RLS.
+- Added migration 20261231000025_public_issued_copy_count.sql to expose an aggregate issued_copies count on the public catalog view without borrower details; applied locally and regenerated types.
+- Build and Oxlint passed. Pages have not yet had a browser walkthrough; hosted Supabase remains unconfigured.
+

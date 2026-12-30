@@ -518,7 +518,7 @@ isOneToOne: false
                   ]
                 },"book_catalog_public": {
                   Row: {
-                    "added_at": string,"author_names": string,"available_copies": number,"category_id": string | null,"category_name": string | null,"cover_url": string | null,"description": string | null,"edition": string | null,"id": string,"isbn": string | null,"language_id": string | null,"language_name": string | null,"original_title": string | null,"publication_year": number | null,"publisher_id": string | null,"publisher_name": string | null,"title": string,"total_copies": number,"volume": string | null
+                    "added_at": string,"author_names": string,"available_copies": number,"category_id": string | null,"category_name": string | null,"cover_url": string | null,"description": string | null,"edition": string | null,"id": string,"isbn": string | null,"issued_copies": number,"language_id": string | null,"language_name": string | null,"original_title": string | null,"publication_year": number | null,"publisher_id": string | null,"publisher_name": string | null,"title": string,"total_copies": number,"volume": string | null
                   }
                   ComputedFields: never
                   Relationships: [

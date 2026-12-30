@@ -15,6 +15,7 @@ import { BookLoanManagementPage } from '@/pages/admin/BookLoanManagementPage'
 import { DonationManagementPage } from '@/pages/admin/DonationManagementPage'
 import { MemberManagementPage } from '@/pages/admin/MemberManagementPage'
 import { LoanManagementPage } from '@/pages/admin/LoanManagementPage'
+import { NoticeManagementPage } from '@/pages/admin/NoticeManagementPage'
 
 export const router = createBrowserRouter([
   {
@@ -39,6 +40,7 @@ export const router = createBrowserRouter([
           { path: 'admin/books', element: <BookLoanManagementPage /> },
           { path: 'admin/loans', element: <LoanManagementPage /> },
           { path: 'admin/donations', element: <DonationManagementPage /> },
+          { path: 'admin/notices', element: <NoticeManagementPage /> },
           { path: 'admin/members', element: <MemberManagementPage /> },
         ],
       },
