@@ -412,3 +412,14 @@ All planned Phase 6 (Member Management) features are implemented and committed:
 - Added migration 20261231000025_public_issued_copy_count.sql to expose an aggregate issued_copies count on the public catalog view without borrower details; applied locally and regenerated types.
 - Build and Oxlint passed. Pages have not yet had a browser walkthrough; hosted Supabase remains unconfigured.
 
+
+## Phase 11: Admin Dashboard Overview Stats (2026-12-30)
+
+- Turned `/admin` (`src/pages/admin/AdminDashboardPage.tsx`) into a read-only overview dashboard using TanStack Query (`['admin-dashboard-overview']`) under the existing `<RequireAdmin />` guard, with no schema/RLS/migration changes.
+- Cards implemented:
+  - **Library:** total titles, total copies, available copies, issued copies (reusing `book_catalog_public`, matching `HomePage.tsx`).
+  - **Loans:** active loans, overdue loans (`due_at < now`, not returned), issued this month.
+  - **Members:** active members, inactive members, new members this month.
+  - **Donations (actual paid):** this month and this year (reusing `calculateActualPaidTotal()` on `public.donations`, counting only `paid`/`partial`, never pledges).
+  - **Notices & Blood Donors:** published notices count and active consenting blood donors count (`blood_donor_directory_public`).
+- No mutations added; existing management link cards kept below the overview.
