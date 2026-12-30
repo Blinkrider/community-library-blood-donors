@@ -254,10 +254,10 @@ export function AboutPage() {
       </section>
 
       <section aria-labelledby="quote-heading" className="mt-10">
-        <h2 id="quote-heading" className="sr-only">
+        <h2 id="quote-heading" className="font-display text-2xl text-ink">
           ৫. অনুপ্রেরণামূলক বাণী
         </h2>
-        <figure className="border-l-4 border-gold bg-paper-dim/50 px-6 py-6 sm:px-8">
+        <figure className="mt-4 border-l-4 border-gold bg-paper-dim/50 px-6 py-6 sm:px-8">
           <p className="font-body text-sm font-medium text-teal">
             ইবনু তাইমিয়্যাহ ﷻ বলেন —
           </p>

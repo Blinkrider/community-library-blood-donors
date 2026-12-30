@@ -436,3 +436,8 @@ All planned Phase 6 (Member Management) features are implemented and committed:
 - Updated `Footer.tsx` with real Instagram (`IbnUthaymeenDawahCentre`) and Telegram (`t.me/FhHoEMRsFFXIMTf7dauL68`) links.
 - Updated `AboutPage.tsx` with the center's printed leaflet sections (1. লক্ষ্য, 2. দাওয়াহ কার্যক্রমসমূহ, 4. সংকলন ও সম্পাদনা, 5. ইবনু তাইমিয়্যাহ ﷻ pull-quote, 6. সদকায়ে জারিয়াহ্ ও বিকাশ/নগদ তথ্য, 7. প্রতিষ্ঠান পরিচিতি).
 - Left Section 3 (২৪ দফা বিশ্বাস) with a notice pending the full 1–24 transcription text, and flagged the clipped end of `সামাজিক কার্যক্রম` for user review.
+
+## `/about` Creed & Heading Completion (2026-12-30)
+
+- Populated Section 3 (`৩. আমাদের বিশ্বাস (২৪ দফা)`) in `src/pages/public/AboutPage.tsx` with the full 1–24 creed text (preserving Bangla numerals, sub-points `৪/ক`–`৪/গ`, `৯ (ক)`–`(ঘ)`, `১১ (ক)`–`(ঘ)`, and verbatim clipped point `২৪`).
+- Exposed visible numbered heading `৫. অনুপ্রেরণামূলক বাণী` above the pull-quote to match sections 1, 2, 3, 4, and 6.
