@@ -35,8 +35,8 @@ export default {
       },
       fontFamily: {
         // Each stack lets the browser pick the right script per glyph.
-        display: ['Fraunces', '"Tiro Bangla"', '"Noto Serif Bengali"', 'serif'],
-        body: ['Archivo', '"Hind Siliguri"', '"Noto Sans Bengali"', 'sans-serif'],
+        display: ['Fraunces', '"Noto Serif Bengali"', 'serif'],
+        body: ['Archivo', '"Noto Serif Bengali"', 'serif'],
       },
       maxWidth: {
         prose: '68ch',

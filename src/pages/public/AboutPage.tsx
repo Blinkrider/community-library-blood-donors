@@ -247,8 +247,9 @@ export function AboutPage() {
             </a>
           </p>
           <p>
-            সম্পাদনায়ঃ উস্তায শামছুল হুদা হাছান ﷻ (দাওরা, ফযিলত, ডিপ্লোমা ইন এরাবিক ল্যাঙ্গুয়েজ,
-            কিং আব্দুল আজিজ বিশ্ববিদ্যালয়।)
+            সম্পাদনায়ঃ শাইখ ড. আবু বকর মুহাম্মদ যাকারিয়া حفظه الله
+            <br />
+            প্রফেসর, ইসলামী আইন ও শরীয়াহ বিভাগ, ইসলামী বিশ্ববিদ্যালয়, কুষ্টিয়া।
           </p>
         </div>
       </section>
@@ -301,7 +302,7 @@ export function AboutPage() {
         </h2>
         <p className="mt-3 flex gap-2 font-body text-sm text-ink-soft">
           <MapPin size={17} className="mt-0.5 shrink-0" aria-hidden="true" />
-          <span>প্লেনেট এস আর, লিফট ৬ (৭ম তলা), জিল স্কুল রোড, কান্দিরপাড়, কুমিল্লা</span>
+          <span>প্ল্যানেট এস আর (Planet SR) লিফট ৬ (৭ম তলা), জিল স্কুল রোড, কান্দিরপাড়, কুমিল্লা</span>
         </p>
         <p className="mt-2 flex gap-2 font-body text-sm text-ink-soft">
           <Phone size={17} className="mt-0.5 shrink-0" aria-hidden="true" />

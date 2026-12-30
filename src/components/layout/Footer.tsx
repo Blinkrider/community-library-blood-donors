@@ -22,7 +22,7 @@ export function Footer() {
           <p className="mt-1 text-xs text-paper/70">Ibn Uthaymeen Dawah And Guidance Centre (IUDGC)</p>
           <p className="mt-3 flex items-start gap-2 text-sm text-paper/80">
             <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <span>প্লেনেট এস আর, লিফট ৬ (৭ম তলা), জিল স্কুল রোড, কান্দিরপাড়, কুমিল্লা</span>
+            <span>প্ল্যানেট এস আর (Planet SR) লিফট ৬ (৭ম তলা), জিল স্কুল রোড, কান্দিরপাড়, কুমিল্লা</span>
           </p>
           <p className="mt-2 flex items-center gap-2 text-sm text-paper/80">
             <Phone className="size-4 shrink-0" aria-hidden="true" />
