@@ -4,7 +4,7 @@ import { Phone, Search } from 'lucide-react'
 import { Input, Select, StatusBadge } from '@/components/ui'
 import { supabase } from '@/lib/supabase'
 
-type Donor = { member_id: string; name: string; blood_group: string; is_available: boolean }
+type Donor = { donor_id: string; name: string | null; blood_group: string; is_available: boolean }
 const groups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
 
 export function BloodDonorsPage() {
@@ -15,7 +15,7 @@ export function BloodDonorsPage() {
     queryFn: async (): Promise<Donor[]> => {
       const { data, error } = await supabase
         .from('blood_donor_directory_public')
-        .select('member_id,name,blood_group,is_available')
+        .select('donor_id,name,blood_group,is_available')
         .order('is_available', { ascending: false })
         .order('blood_group')
         .order('name')
@@ -24,7 +24,7 @@ export function BloodDonorsPage() {
     },
   })
   const donors = useMemo(() => (donorsQuery.data ?? [])
-    .filter((donor) => (!group || donor.blood_group === group) && donor.name.toLowerCase().includes(search.trim().toLowerCase()))
+    .filter((donor) => (!group || donor.blood_group === group) && (donor.name ?? '').toLowerCase().includes(search.trim().toLowerCase()))
     .sort((left, right) => Number(right.is_available) - Number(left.is_available)), [donorsQuery.data, group, search])
 
   return (
@@ -51,7 +51,7 @@ export function BloodDonorsPage() {
         </Select>
       </div>
 
-      {donorsQuery.isLoading ? <p className="mt-6 font-body text-base text-ink-soft" role="status">রক্তদাতার তালিকা লোড হচ্ছে…</p> : donorsQuery.isError ? <p className="mt-6 font-body text-base text-maroon" role="alert">রক্তদাতার তালিকা আনা যায়নি। পরে আবার চেষ্টা করুন।</p> : donors.length === 0 ? <p className="mt-6 border border-line p-5 font-body text-base text-ink-soft">এই খোঁজে কোনো সম্মতিদানকারী রক্তদাতা পাওয়া যায়নি।</p> : <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{donors.map((donor) => <article key={donor.member_id} className="border border-line bg-paper p-4"><div className="flex items-start justify-between gap-3"><h2 className="font-display text-lg text-ink">{donor.name}</h2><StatusBadge tone={donor.is_available ? 'success' : 'neutral'}>{donor.blood_group}</StatusBadge></div><p className="mt-3 font-body text-base text-ink-soft">{donor.is_available ? 'যোগাযোগের জন্য উপলব্ধ' : 'এই মুহূর্তে উপলব্ধ নন'}</p></article>)}</div>}
+      {donorsQuery.isLoading ? <p className="mt-6 font-body text-base text-ink-soft" role="status">রক্তদাতার তালিকা লোড হচ্ছে…</p> : donorsQuery.isError ? <p className="mt-6 font-body text-base text-maroon" role="alert">রক্তদাতার তালিকা আনা যায়নি। পরে আবার চেষ্টা করুন।</p> : donors.length === 0 ? <p className="mt-6 border border-line p-5 font-body text-base text-ink-soft">এই খোঁজে কোনো সম্মতিদানকারী রক্তদাতা পাওয়া যায়নি।</p> : <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{donors.map((donor) => <article key={donor.donor_id} className="border border-line bg-paper p-4"><div className="flex items-start justify-between gap-3"><h2 className="font-display text-lg text-ink">{donor.name ?? 'নাম পাওয়া যায়নি'}</h2><StatusBadge tone={donor.is_available ? 'success' : 'neutral'}>{donor.blood_group}</StatusBadge></div><p className="mt-3 font-body text-base text-ink-soft">{donor.is_available ? 'যোগাযোগের জন্য উপলব্ধ' : 'এই মুহূর্তে উপলব্ধ নন'}</p></article>)}</div>}
     </div>
   )
 }

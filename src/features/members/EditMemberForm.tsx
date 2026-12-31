@@ -30,7 +30,7 @@ export function EditMemberForm({ member, onClose, onSaved }: EditMemberFormProps
   const donorQuery = useQuery({
     queryKey: ['member-blood-donor', member.id],
     queryFn: async () => {
-      const { data, error } = await supabase.from('blood_donors').select('blood_group, consent, is_available').eq('member_id', member.id).maybeSingle()
+      const { data, error } = await supabase.from('blood_donors').select('blood_group, consent, consented_at, is_available').eq('member_id', member.id).maybeSingle()
       if (error) throw error
       return data
     },
@@ -76,6 +76,9 @@ export function EditMemberForm({ member, onClose, onSaved }: EditMemberFormProps
           blood_group: bloodGroup,
           consent: true,
           is_available: donorAvailable,
+          consented_at: donorQuery.data?.consent && donorQuery.data.consented_at
+            ? donorQuery.data.consented_at
+            : new Date().toISOString(),
         }, { onConflict: 'member_id' })
         if (donorError) throw donorError
       } else if (donorQuery.data) {

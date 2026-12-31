@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/features/auth/useAuth'
 import {
   DONATION_MONTHS,
@@ -45,12 +46,13 @@ const initialForm: DonationFormState = {
 export function DonationManagementPage() {
   const client = useQueryClient()
   const { member: currentAdmin } = useAuth()
+  const [searchParams] = useSearchParams()
 
   const [form, setForm] = useState<DonationFormState>(initialForm)
   const [memberSearch, setMemberSearch] = useState('')
-  const [filterYear, setFilterYear] = useState('')
-  const [filterMonth, setFilterMonth] = useState('')
-  const [filterStatus, setFilterStatus] = useState('')
+  const [filterYear, setFilterYear] = useState(() => searchParams.get('year') ?? '')
+  const [filterMonth, setFilterMonth] = useState(() => searchParams.get('month') ?? '')
+  const [filterStatus, setFilterStatus] = useState(() => searchParams.get('status') ?? '')
   const [listSearch, setListSearch] = useState('')
   const [successMsg, setSuccessMsg] = useState('')
   const [errorMsg, setErrorMsg] = useState('')
@@ -175,7 +177,8 @@ export function DonationManagementPage() {
     return (donationsQuery.data ?? []).filter((d) => {
       if (filterYear && String(d.year) !== filterYear) return false
       if (filterMonth && String(d.month) !== filterMonth) return false
-      if (filterStatus && d.status !== filterStatus) return false
+      if (filterStatus === 'received' && d.status !== 'paid' && d.status !== 'partial') return false
+      if (filterStatus && filterStatus !== 'received' && d.status !== filterStatus) return false
       if (term) {
         const mem = membersById.get(d.member_id)
         const nameMatch = mem?.name.toLowerCase().includes(term) ?? false
@@ -469,6 +472,7 @@ export function DonationManagementPage() {
             className="rounded-sm border border-line bg-paper px-3 py-2 font-body text-sm text-ink focus:border-teal focus:outline-none"
           >
             <option value="">সকল অবস্থা</option>
+            <option value="received">পরিশোধিত ও আংশিক</option>
             {DONATION_STATUSES.map((s) => (
               <option key={s.value} value={s.value}>
                 {s.label}

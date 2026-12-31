@@ -19,9 +19,11 @@ export function MemberDonationHistory() {
     queryKey: ['my-donations', member?.id],
     enabled: Boolean(member?.id),
     queryFn: async (): Promise<DonationRow[]> => {
+      if (!member?.id) return []
       const { data, error } = await supabase
         .from('donations')
         .select('*')
+        .eq('member_id', member.id)
         .order('year', { ascending: false })
         .order('month', { ascending: false })
       if (error) throw error

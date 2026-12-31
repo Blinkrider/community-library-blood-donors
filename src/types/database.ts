@@ -39,18 +39,6 @@ export type Database = {
       foreignKeyName: "activity_logs_admin_id_fkey"
       columns: ["admin_id"]
 isOneToOne: false
-      referencedRelation: "blood_donor_directory_member"
-      referencedColumns: ["member_id"]
-    },{
-      foreignKeyName: "activity_logs_admin_id_fkey"
-      columns: ["admin_id"]
-isOneToOne: false
-      referencedRelation: "blood_donor_directory_public"
-      referencedColumns: ["member_id"]
-    },{
-      foreignKeyName: "activity_logs_admin_id_fkey"
-      columns: ["admin_id"]
-isOneToOne: false
       referencedRelation: "members"
       referencedColumns: ["id"]
     }
@@ -71,29 +59,17 @@ isOneToOne: false
                   ]
                 },"blood_donors": {
                   Row: {
-                    "blood_group": string,"consent": boolean,"id": string,"is_available": boolean,"member_id": string,"updated_at": string
+                    "area": string | null,"blood_group": string,"consent": boolean,"consented_at": string | null,"id": string,"is_active": boolean,"is_available": boolean,"last_donated_at": string | null,"member_id": string | null,"name": string | null,"phone": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "blood_group": string,"consent"?: boolean,"id"?: string,"is_available"?: boolean,"member_id": string,"updated_at"?: string
+                    "area"?: string | null,"blood_group": string,"consent"?: boolean,"consented_at"?: string | null,"id"?: string,"is_active"?: boolean,"is_available"?: boolean,"last_donated_at"?: string | null,"member_id"?: string | null,"name"?: string | null,"phone"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "blood_group"?: string,"consent"?: boolean,"id"?: string,"is_available"?: boolean,"member_id"?: string,"updated_at"?: string
+                    "area"?: string | null,"blood_group"?: string,"consent"?: boolean,"consented_at"?: string | null,"id"?: string,"is_active"?: boolean,"is_available"?: boolean,"last_donated_at"?: string | null,"member_id"?: string | null,"name"?: string | null,"phone"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
-      foreignKeyName: "blood_donors_member_id_fkey"
-      columns: ["member_id"]
-isOneToOne: true
-      referencedRelation: "blood_donor_directory_member"
-      referencedColumns: ["member_id"]
-    },{
-      foreignKeyName: "blood_donors_member_id_fkey"
-      columns: ["member_id"]
-isOneToOne: true
-      referencedRelation: "blood_donor_directory_public"
-      referencedColumns: ["member_id"]
-    },{
       foreignKeyName: "blood_donors_member_id_fkey"
       columns: ["member_id"]
 isOneToOne: true
@@ -211,6 +187,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"dawah_events": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"description": string | null,"event_date": string,"event_time": string | null,"id": string,"location": string,"published": boolean,"speaker": string | null,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"description"?: string | null,"event_date": string,"event_time"?: string | null,"id"?: string,"location": string,"published"?: boolean,"speaker"?: string | null,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"description"?: string | null,"event_date"?: string,"event_time"?: string | null,"id"?: string,"location"?: string,"published"?: boolean,"speaker"?: string | null,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "dawah_events_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"donations": {
                   Row: {
                     "amount": number,"created_at": string,"id": string,"member_id": string,"month": number,"note": string | null,"paid_at": string | null,"payment_method": string | null,"received_by": string | null,"status": string,"year": number
@@ -227,32 +223,8 @@ isOneToOne: false
       foreignKeyName: "donations_member_id_fkey"
       columns: ["member_id"]
 isOneToOne: false
-      referencedRelation: "blood_donor_directory_member"
-      referencedColumns: ["member_id"]
-    },{
-      foreignKeyName: "donations_member_id_fkey"
-      columns: ["member_id"]
-isOneToOne: false
-      referencedRelation: "blood_donor_directory_public"
-      referencedColumns: ["member_id"]
-    },{
-      foreignKeyName: "donations_member_id_fkey"
-      columns: ["member_id"]
-isOneToOne: false
       referencedRelation: "members"
       referencedColumns: ["id"]
-    },{
-      foreignKeyName: "donations_received_by_fkey"
-      columns: ["received_by"]
-isOneToOne: false
-      referencedRelation: "blood_donor_directory_member"
-      referencedColumns: ["member_id"]
-    },{
-      foreignKeyName: "donations_received_by_fkey"
-      columns: ["received_by"]
-isOneToOne: false
-      referencedRelation: "blood_donor_directory_public"
-      referencedColumns: ["member_id"]
     },{
       foreignKeyName: "donations_received_by_fkey"
       columns: ["received_by"]
@@ -291,18 +263,6 @@ isOneToOne: false
       foreignKeyName: "loan_history_changed_by_fkey"
       columns: ["changed_by"]
 isOneToOne: false
-      referencedRelation: "blood_donor_directory_member"
-      referencedColumns: ["member_id"]
-    },{
-      foreignKeyName: "loan_history_changed_by_fkey"
-      columns: ["changed_by"]
-isOneToOne: false
-      referencedRelation: "blood_donor_directory_public"
-      referencedColumns: ["member_id"]
-    },{
-      foreignKeyName: "loan_history_changed_by_fkey"
-      columns: ["changed_by"]
-isOneToOne: false
       referencedRelation: "members"
       referencedColumns: ["id"]
     },{
@@ -335,50 +295,14 @@ isOneToOne: false
       foreignKeyName: "loans_issued_by_fkey"
       columns: ["issued_by"]
 isOneToOne: false
-      referencedRelation: "blood_donor_directory_member"
-      referencedColumns: ["member_id"]
-    },{
-      foreignKeyName: "loans_issued_by_fkey"
-      columns: ["issued_by"]
-isOneToOne: false
-      referencedRelation: "blood_donor_directory_public"
-      referencedColumns: ["member_id"]
-    },{
-      foreignKeyName: "loans_issued_by_fkey"
-      columns: ["issued_by"]
-isOneToOne: false
       referencedRelation: "members"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "loans_member_id_fkey"
       columns: ["member_id"]
 isOneToOne: false
-      referencedRelation: "blood_donor_directory_member"
-      referencedColumns: ["member_id"]
-    },{
-      foreignKeyName: "loans_member_id_fkey"
-      columns: ["member_id"]
-isOneToOne: false
-      referencedRelation: "blood_donor_directory_public"
-      referencedColumns: ["member_id"]
-    },{
-      foreignKeyName: "loans_member_id_fkey"
-      columns: ["member_id"]
-isOneToOne: false
       referencedRelation: "members"
       referencedColumns: ["id"]
-    },{
-      foreignKeyName: "loans_returned_by_fkey"
-      columns: ["returned_by"]
-isOneToOne: false
-      referencedRelation: "blood_donor_directory_member"
-      referencedColumns: ["member_id"]
-    },{
-      foreignKeyName: "loans_returned_by_fkey"
-      columns: ["returned_by"]
-isOneToOne: false
-      referencedRelation: "blood_donor_directory_public"
-      referencedColumns: ["member_id"]
     },{
       foreignKeyName: "loans_returned_by_fkey"
       columns: ["returned_by"]
@@ -403,32 +327,8 @@ isOneToOne: false
       foreignKeyName: "member_pledge_history_changed_by_fkey"
       columns: ["changed_by"]
 isOneToOne: false
-      referencedRelation: "blood_donor_directory_member"
-      referencedColumns: ["member_id"]
-    },{
-      foreignKeyName: "member_pledge_history_changed_by_fkey"
-      columns: ["changed_by"]
-isOneToOne: false
-      referencedRelation: "blood_donor_directory_public"
-      referencedColumns: ["member_id"]
-    },{
-      foreignKeyName: "member_pledge_history_changed_by_fkey"
-      columns: ["changed_by"]
-isOneToOne: false
       referencedRelation: "members"
       referencedColumns: ["id"]
-    },{
-      foreignKeyName: "member_pledge_history_member_id_fkey"
-      columns: ["member_id"]
-isOneToOne: false
-      referencedRelation: "blood_donor_directory_member"
-      referencedColumns: ["member_id"]
-    },{
-      foreignKeyName: "member_pledge_history_member_id_fkey"
-      columns: ["member_id"]
-isOneToOne: false
-      referencedRelation: "blood_donor_directory_public"
-      referencedColumns: ["member_id"]
     },{
       foreignKeyName: "member_pledge_history_member_id_fkey"
       columns: ["member_id"]
@@ -467,18 +367,6 @@ isOneToOne: false
       foreignKeyName: "notices_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
-      referencedRelation: "blood_donor_directory_member"
-      referencedColumns: ["member_id"]
-    },{
-      foreignKeyName: "notices_created_by_fkey"
-      columns: ["created_by"]
-isOneToOne: false
-      referencedRelation: "blood_donor_directory_public"
-      referencedColumns: ["member_id"]
-    },{
-      foreignKeyName: "notices_created_by_fkey"
-      columns: ["created_by"]
-isOneToOne: false
       referencedRelation: "members"
       referencedColumns: ["id"]
     }
@@ -502,15 +390,21 @@ isOneToOne: false
           Views: {
             "blood_donor_directory_member": {
                   Row: {
-                    "blood_group": string,"is_available": boolean,"member_id": string,"name": string,"phone": string
+                    "area": string | null,"blood_group": string,"donor_id": string,"is_available": boolean,"last_donated_at": string | null,"member_id": string | null,"name": string | null,"phone": string | null
                   }
                   ComputedFields: never
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "blood_donors_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: true
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"blood_donor_directory_public": {
                   Row: {
-                    "blood_group": string,"is_available": boolean,"member_id": string,"name": string
+                    "blood_group": string,"donor_id": string,"is_available": boolean,"name": string | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -568,6 +462,9 @@ isOneToOne: false
                            },
 "issue_book":
 { Args: { "p_book_copy_id": string,"p_due_at"?: string,"p_member_id": string }; Returns: string
+                           },
+"merge_lookup_items":
+{ Args: { "p_kind": string,"p_source_id": string,"p_target_id": string }; Returns: undefined
                            },
 "renew_loan":
 { Args: { "p_loan_id": string,"p_new_due_at": string }; Returns: undefined

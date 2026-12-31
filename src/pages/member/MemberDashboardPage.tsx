@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/features/auth/useAuth'
+import { ChangePasswordSection } from '@/features/auth/ChangePasswordSection'
 import { MemberDonationHistory } from '@/features/donations/MemberDonationHistory'
 import { LoanCountdown } from '@/features/loans/LoanCountdown'
 import { supabase } from '@/lib/supabase'
@@ -168,6 +169,7 @@ export function MemberDashboardPage() {
       )}
 
       <MemberDonationHistory />
+      <ChangePasswordSection />
     </div>
   )
 }

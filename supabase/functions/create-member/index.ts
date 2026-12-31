@@ -120,6 +120,7 @@ Deno.serve(async (req) => {
       blood_group: bloodGroup,
       consent: true,
       is_available: donorAvailable,
+      consented_at: new Date().toISOString(),
     })
 
     if (donorInsertError) {

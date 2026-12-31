@@ -124,9 +124,16 @@ export function CatalogPage() {
                     {book.category_name && <span className="font-body text-sm text-gold">{book.category_name}</span>}
                     <h2 className="mt-1 line-clamp-2 font-display text-lg text-ink group-hover:text-teal">{book.title}</h2>
                     <p className="mt-1 line-clamp-2 font-body text-sm text-ink-soft">{book.author_names || 'লেখক উল্লেখ নেই'}</p>
-                    <span className={`mt-auto inline-flex w-fit rounded-sm px-2.5 py-1 font-body text-xs font-medium ${available > 0 ? 'bg-teal/10 text-teal' : 'bg-maroon/10 text-maroon'}`}>
-                      {available > 0 ? `উপলব্ধ: ${available}/${total} কপি` : total > 0 ? `সব কপি ইস্যুকৃত (০/${total})` : 'কপি যুক্ত হয়নি'}
-                    </span>
+                    <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
+                      <span className="inline-flex w-fit rounded-sm bg-paper-dim px-2.5 py-1 font-body text-xs font-medium text-ink">
+                        {total > 0 ? `মোট ${total}টি কপি` : 'কপি যুক্ত হয়নি'}
+                      </span>
+                      {total > 0 && available <= 0 && (
+                        <span className="inline-flex w-fit rounded-sm bg-maroon/10 px-2.5 py-1 font-body text-xs font-medium text-maroon">
+                          এখন ধার দেওয়া যাচ্ছে না
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </Link>
               )

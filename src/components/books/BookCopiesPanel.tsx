@@ -13,7 +13,7 @@ const STATUS_LABELS: Record<string, string> = {
   under_maintenance: 'মেরামতাধীন',
 }
 
-const INITIAL_STATUS_OPTIONS = [
+const EDITABLE_STATUS_OPTIONS = [
   { value: 'available', label: 'উপলব্ধ' },
   { value: 'damaged', label: 'ক্ষতিগ্রস্ত' },
   { value: 'lost', label: 'হারানো' },
@@ -40,6 +40,14 @@ export function BookCopiesPanel({ bookId }: { bookId: string }) {
     },
   })
 
+  function invalidateCopyCaches() {
+    void client.invalidateQueries({ queryKey: ['book-inventory', bookId] })
+    void client.invalidateQueries({ queryKey: ['admin-books-list'] })
+    void client.invalidateQueries({ queryKey: ['catalog-books'] })
+    void client.invalidateQueries({ queryKey: ['public-book', bookId] })
+    void client.invalidateQueries({ queryKey: ['public-library-stats'] })
+  }
+
   const addCopy = useMutation({
     mutationFn: async () => {
       const trimmedCode = copyCode.trim()
@@ -59,9 +67,7 @@ export function BookCopiesPanel({ bookId }: { bookId: string }) {
       setSuccessMsg(`কপি "${addedCode}" যুক্ত হয়েছে।`)
       setCopyCode('')
       setStatus('available')
-      void client.invalidateQueries({ queryKey: ['book-inventory', bookId] })
-      void client.invalidateQueries({ queryKey: ['catalog-books'] })
-      void client.invalidateQueries({ queryKey: ['public-book', bookId] })
+      invalidateCopyCaches()
     },
     onError: (err: unknown) => {
       setSuccessMsg('')
@@ -70,77 +76,115 @@ export function BookCopiesPanel({ bookId }: { bookId: string }) {
           ? String((err as { code?: unknown }).code)
           : ''
       if (pgCode === '23505') {
-        setErrorMsg('এই কপি কোডটি ইতিমধ্যে ব্যবহৃত হয়েছে। অনুগ্রহ করে একটি অনন্য কোড দিন।')
+        setErrorMsg('এই কপি কোডটি ইতিমধ্যে ব্যবহৃত হয়েছে। অনুগ্রহ করে একটি ভিন্ন কোড দিন।')
         return
       }
-      const msg = err instanceof Error ? err.message : 'কপি যোগ করা যায়নি।'
-      setErrorMsg(msg)
+      setErrorMsg('কপি যোগ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।')
+    },
+  })
+
+  const updateCopyStatus = useMutation({
+    mutationFn: async ({ copyId, nextStatus }: { copyId: string; nextStatus: string }) => {
+      const { error } = await supabase
+        .from('book_inventory')
+        .update({ status: nextStatus })
+        .eq('id', copyId)
+        .neq('status', 'issued')
+      if (error) throw error
+      return nextStatus
+    },
+    onSuccess: (nextStatus) => {
+      setErrorMsg('')
+      setSuccessMsg(`কপির অবস্থা "${STATUS_LABELS[nextStatus] ?? nextStatus}" করা হয়েছে।`)
+      invalidateCopyCaches()
+    },
+    onError: () => {
+      setSuccessMsg('')
+      setErrorMsg('কপির অবস্থা পরিবর্তন করা যায়নি।')
     },
   })
 
   const copies: CopyRow[] = copiesQuery.data ?? []
 
   return (
-    <div className="mt-4 border-t border-line pt-4">
+    <div className="border-t border-line bg-paper-dim/25 p-4">
       <h3 className="font-body text-sm font-medium text-ink">
         কপি তালিকা ({copies.length})
       </h3>
 
       {copiesQuery.isLoading ? (
-        <p role="status" className="mt-2 text-xs text-ink-soft">
+        <p role="status" className="mt-2 font-body text-sm text-ink-soft">
           কপি তালিকা লোড হচ্ছে…
         </p>
       ) : copiesQuery.isError ? (
-        <p role="alert" className="mt-2 text-xs text-maroon">
+        <p role="alert" className="mt-2 font-body text-sm text-maroon">
           কপি তালিকা আনা যায়নি।
         </p>
       ) : copies.length === 0 ? (
-        <p className="mt-2 text-xs text-ink-soft">
+        <p className="mt-2 font-body text-sm text-ink-soft">
           এই বইয়ের এখনো কোনো কপি যুক্ত হয়নি।
         </p>
       ) : (
-        <ul className="mt-2 flex flex-wrap gap-2">
+        <ul className="mt-3 space-y-2">
           {copies.map((copy) => (
             <li
               key={copy.id}
-              className="inline-flex items-center gap-2 border border-line bg-paper-dim/40 px-2.5 py-1 text-xs"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-line bg-paper px-3 py-2"
             >
-              <span className="font-medium text-ink">{copy.copy_code}</span>
-              <span
-                className={
-                  copy.status === 'available'
-                    ? 'text-teal'
-                    : copy.status === 'issued'
-                      ? 'text-gold'
-                      : 'text-maroon'
-                }
-              >
-                {STATUS_LABELS[copy.status] ?? copy.status}
+              <span className="font-body text-sm font-medium text-ink">
+                {copy.copy_code}
               </span>
+
+              {copy.status === 'issued' ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-sm bg-gold/15 px-2.5 py-1 font-body text-xs font-medium text-ink">
+                    ইস্যুকৃত
+                  </span>
+                  <span className="font-body text-xs text-ink-soft">
+                    শুধু ফেরত নেওয়ার মাধ্যমে পরিবর্তন হবে
+                  </span>
+                </div>
+              ) : (
+                <select
+                  aria-label={`${copy.copy_code} কপির অবস্থা`}
+                  disabled={updateCopyStatus.isPending}
+                  value={copy.status}
+                  onChange={(e) =>
+                    updateCopyStatus.mutate({ copyId: copy.id, nextStatus: e.target.value })
+                  }
+                  className="min-h-11 rounded-sm border border-line bg-paper px-3 py-1.5 font-body text-sm text-ink focus:border-teal focus:outline-none disabled:opacity-60"
+                >
+                  {EDITABLE_STATUS_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              )}
             </li>
           ))}
         </ul>
       )}
 
       {successMsg && (
-        <p role="status" className="mt-2 text-xs text-teal">
+        <p role="status" className="mt-3 font-body text-sm text-teal">
           {successMsg}
         </p>
       )}
       {errorMsg && (
-        <p role="alert" className="mt-2 text-xs text-maroon">
+        <p role="alert" className="mt-3 font-body text-sm text-maroon">
           {errorMsg}
         </p>
       )}
 
       <form
-        className="mt-3 flex flex-wrap items-end gap-2"
+        className="mt-4 flex flex-wrap items-end gap-2 border-t border-line/60 pt-3"
         onSubmit={(e) => {
           e.preventDefault()
           addCopy.mutate()
         }}
       >
-        <label className="grid gap-1 text-xs text-ink-soft">
+        <label className="grid gap-1 font-body text-xs text-ink-soft">
           কপি কোড *
           <input
             type="text"
@@ -148,18 +192,18 @@ export function BookCopiesPanel({ bookId }: { bookId: string }) {
             value={copyCode}
             onChange={(e) => setCopyCode(e.target.value)}
             placeholder="যেমন: BK-007"
-            className="border border-line bg-paper px-2.5 py-1.5 text-sm text-ink"
+            className="min-h-11 rounded-sm border border-line bg-paper px-3 py-2 text-base text-ink focus:border-teal focus:outline-none"
           />
         </label>
 
-        <label className="grid gap-1 text-xs text-ink-soft">
+        <label className="grid gap-1 font-body text-xs text-ink-soft">
           প্রাথমিক অবস্থা
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value)}
-            className="border border-line bg-paper px-2.5 py-1.5 text-sm text-ink"
+            className="min-h-11 rounded-sm border border-line bg-paper px-3 py-2 text-base text-ink focus:border-teal focus:outline-none"
           >
-            {INITIAL_STATUS_OPTIONS.map((opt) => (
+            {EDITABLE_STATUS_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
@@ -170,7 +214,7 @@ export function BookCopiesPanel({ bookId }: { bookId: string }) {
         <button
           type="submit"
           disabled={addCopy.isPending}
-          className="border border-teal bg-teal/10 px-3 py-1.5 text-xs font-medium text-teal hover:bg-teal hover:text-paper disabled:opacity-60"
+          className="min-h-11 rounded-sm border border-teal bg-teal/10 px-4 py-2 font-body text-sm font-medium text-teal hover:bg-teal hover:text-paper disabled:opacity-60"
         >
           {addCopy.isPending ? 'যোগ হচ্ছে…' : '+ কপি যোগ করুন'}
         </button>

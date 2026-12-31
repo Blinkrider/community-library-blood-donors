@@ -34,7 +34,7 @@ function mapCreateMemberError(rawMessage: string): string {
   return 'সদস্য যোগ করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।'
 }
 
-export function AddMemberForm() {
+export function AddMemberForm({ onCreated }: { onCreated?: (name: string) => void }) {
   const client = useQueryClient()
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
@@ -120,8 +120,11 @@ export function AddMemberForm() {
       setPassword('')
       setAddress('')
       setBloodGroup('')
+      setDonorConsent(false)
+      setDonorAvailable(true)
       setMonthlyPledge('')
       void client.invalidateQueries({ queryKey: ['admin-members'] })
+      onCreated?.(createdName)
     },
     onError: (err) => {
       setSuccessMsg('')

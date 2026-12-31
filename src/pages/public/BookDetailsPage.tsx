@@ -22,9 +22,11 @@ export function BookDetailsPage() {
     return <div className="mx-auto max-w-5xl px-4 py-12"><h1 className="font-display text-2xl text-ink">বইটি পাওয়া যায়নি</h1><Link className="mt-4 inline-flex min-h-11 items-center gap-2 font-body text-base text-teal underline" to="/catalog"><ArrowLeft size={16} aria-hidden="true" /> ক্যাটালগে ফিরুন</Link></div>
   }
 
-  const availability = book.available_copies > 0
-    ? `${book.available_copies}টি উপলব্ধ · মোট ${book.total_copies}টি কপি`
-    : book.total_copies > 0 ? `এখন কোনো কপি উপলব্ধ নেই · মোট ${book.total_copies}টি কপি` : 'এখনো কোনো কপি যোগ করা হয়নি'
+  const totalText =
+    book.total_copies > 0
+      ? `মোট ${book.total_copies}টি কপি`
+      : 'এখনো কোনো কপি যোগ করা হয়নি'
+  const cannotBorrow = book.total_copies > 0 && book.available_copies <= 0
   const fields = [
     ['লেখক', book.author_names],
     ['বিষয়', book.category_name],
@@ -42,7 +44,12 @@ export function BookDetailsPage() {
         <div className="order-1 sm:col-start-2 sm:row-start-1">
           <h1 className="font-display text-3xl text-ink">{book.title}</h1>
           {book.original_title && <p className="mt-2 font-body text-base text-ink-soft">{book.original_title}</p>}
-          <div className="mt-4"><StatusBadge tone={book.available_copies > 0 ? 'success' : 'warning'}>{availability}</StatusBadge></div>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <StatusBadge tone={book.total_copies > 0 ? 'neutral' : 'warning'}>{totalText}</StatusBadge>
+            {cannotBorrow && (
+              <StatusBadge tone="warning">এখন ধার দেওয়া যাচ্ছে না</StatusBadge>
+            )}
+          </div>
         </div>
         <BookCover title={book.title} coverUrl={book.cover_url} className="order-2 mx-auto aspect-[3/4] w-full max-w-sm sm:col-start-1 sm:row-span-2 sm:row-start-1" />
         <div className="order-3 sm:col-start-2 sm:row-start-2">

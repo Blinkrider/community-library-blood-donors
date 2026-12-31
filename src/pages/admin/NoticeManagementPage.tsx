@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router-dom'
 import { Button, Input } from '@/components/ui'
 import { useAuth } from '@/features/auth/useAuth'
 import { supabase } from '@/lib/supabase'
@@ -10,6 +11,8 @@ type Notice = Database['public']['Tables']['notices']['Row']
 export function NoticeManagementPage() {
   const cache = useQueryClient()
   const { member } = useAuth()
+  const [searchParams] = useSearchParams()
+  const publishedOnly = searchParams.get('published') === '1'
   const [editingId, setEditingId] = useState<string | null>(null)
   const [wasPublished, setWasPublished] = useState(false)
   const [title, setTitle] = useState('')
@@ -26,6 +29,7 @@ export function NoticeManagementPage() {
       return data ?? []
     },
   })
+  const visibleNotices = publishedOnly ? notices.data?.filter((notice) => notice.published) : notices.data
   const save = useMutation({
     mutationFn: async () => {
       const values = { title: title.trim(), body: body.trim(), published }
@@ -100,7 +104,7 @@ export function NoticeManagementPage() {
 
       <section className="mt-8" aria-labelledby="notices-admin-list-title">
         <h2 id="notices-admin-list-title" className="font-display text-2xl text-ink">নোটিশের তালিকা</h2>
-        {notices.isLoading ? <p className="mt-4 font-body text-base text-ink-soft" role="status">নোটিশ লোড হচ্ছে…</p> : notices.isError ? <p className="mt-4 font-body text-base text-maroon" role="alert">নোটিশ আনা যায়নি। পরে আবার চেষ্টা করুন।</p> : !notices.data?.length ? <p className="mt-4 border border-line p-5 font-body text-base text-ink-soft">এখন কোনো নোটিশ নেই।</p> : <div className="mt-4 grid gap-3">{notices.data.map((row) => <article key={row.id} className="border border-line bg-paper p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-display text-lg text-ink">{row.title}</h3><p className="mt-1 font-body text-sm text-ink-soft">{row.published ? 'প্রকাশিত' : 'খসড়া'} · {new Date(row.posted_at).toLocaleDateString('bn-BD')}</p></div><Button type="button" variant="secondary" onClick={() => edit(row)}>সম্পাদনা</Button></div><p className="mt-3 line-clamp-3 whitespace-pre-wrap font-body text-base text-ink-soft">{row.body}</p></article>)}</div>}
+        {notices.isLoading ? <p className="mt-4 font-body text-base text-ink-soft" role="status">নোটিশ লোড হচ্ছে…</p> : notices.isError ? <p className="mt-4 font-body text-base text-maroon" role="alert">নোটিশ আনা যায়নি। পরে আবার চেষ্টা করুন।</p> : !visibleNotices?.length ? <p className="mt-4 border border-line p-5 font-body text-base text-ink-soft">{publishedOnly ? 'এখন কোনো প্রকাশিত নোটিশ নেই।' : 'এখন কোনো নোটিশ নেই।'}</p> : <div className="mt-4 grid gap-3">{visibleNotices.map((row) => <article key={row.id} className="border border-line bg-paper p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-display text-lg text-ink">{row.title}</h3><p className="mt-1 font-body text-sm text-ink-soft">{row.published ? 'প্রকাশিত' : 'খসড়া'} · {new Date(row.posted_at).toLocaleDateString('bn-BD')}</p></div><Button type="button" variant="secondary" onClick={() => edit(row)}>সম্পাদনা</Button></div><p className="mt-3 line-clamp-3 whitespace-pre-wrap font-body text-base text-ink-soft">{row.body}</p></article>)}</div>}
       </section>
     </div>
   )

@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Button, Input, Select, StatusBadge } from '@/components/ui'
 import { supabase } from '@/lib/supabase'
 
@@ -36,6 +36,8 @@ function mapLoanError(error: unknown): string {
 
 export function LoanManagementPage() {
   const cache = useQueryClient()
+  const [searchParams] = useSearchParams()
+  const listFilter = searchParams.get('filter')
   const [memberId, setMemberId] = useState('')
   const [copyId, setCopyId] = useState('')
   const [copySearch, setCopySearch] = useState('')
@@ -154,6 +156,7 @@ export function LoanManagementPage() {
   })
 
   const copyRows = copies.data?.pages.flat() ?? []
+  const visibleLoans = loans.data?.filter((loan) => listFilter !== 'overdue' || Boolean(loan.due_at && new Date(loan.due_at) < new Date())) ?? []
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
@@ -192,10 +195,10 @@ export function LoanManagementPage() {
       </section>
 
       <section aria-labelledby="active-loans-title">
-        <h2 id="active-loans-title" className="mb-3 font-display text-xl">সক্রিয় ঋণ</h2>
-        {loans.isLoading ? <p role="status" className="font-body text-base text-ink-soft">তালিকা লোড হচ্ছে…</p> : loans.isError ? <p role="alert" className="font-body text-base text-maroon">সক্রিয় ঋণের তালিকা আনা যায়নি।</p> : !loans.data?.length ? <p className="border border-line p-5 font-body text-base text-ink-soft">এখন কোনো সক্রিয় ঋণ নেই।</p> : (
+        <h2 id="active-loans-title" className="mb-3 font-display text-xl">{listFilter === 'overdue' ? 'মেয়াদোত্তীর্ণ ঋণ' : 'সক্রিয় ঋণ'}</h2>
+        {loans.isLoading ? <p role="status" className="font-body text-base text-ink-soft">তালিকা লোড হচ্ছে…</p> : loans.isError ? <p role="alert" className="font-body text-base text-maroon">সক্রিয় ঋণের তালিকা আনা যায়নি।</p> : !visibleLoans.length ? <p className="border border-line p-5 font-body text-base text-ink-soft">{listFilter === 'overdue' ? 'এখন কোনো ঋণ মেয়াদোত্তীর্ণ নয়।' : 'এখন কোনো সক্রিয় ঋণ নেই।'}</p> : (
           <div className="grid gap-3">
-            {loans.data.map((loan) => (
+            {visibleLoans.map((loan) => (
               <article key={loan.id} className="border border-line bg-paper p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="font-body text-base font-medium text-ink">{loan.member_name} · {loan.book_title} · {loan.copy_code}</p>

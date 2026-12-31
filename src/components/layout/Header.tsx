@@ -33,16 +33,16 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 bg-paper/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:py-3">
         <Link
           to="/"
-          className="flex flex-col leading-tight"
+          className="flex min-w-0 flex-col leading-tight"
           onClick={() => setMenuOpen(false)}
         >
-          <span className="font-display text-lg font-semibold text-teal sm:text-xl">
+          <span className="truncate font-display text-base font-semibold text-teal sm:text-xl">
             ইবনে উসাইমীন দাওয়াহ্ ও গাইডেন্স সেন্টার
           </span>
-          <span className="font-body text-xs text-ink-soft sm:text-sm">
+          <span className="hidden font-body text-xs text-ink-soft sm:block sm:text-sm">
             Ibn Uthaymeen Dawah And Guidance Centre · IUDGC
           </span>
         </Link>
